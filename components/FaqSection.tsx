@@ -8,81 +8,76 @@ import {
 } from "@/components/ui/accordion";
 import { Reveal } from "@/components/Reveal";
 
-const FAQ_ITEMS = [
-  {
-    id: "live-status",
-    question: "Is PrixPack live for shipping packages right now?",
-    answer:
-      "Not yet. PrixPack is in prelaunch while we build the early driver roster and finalize initial highway corridors. Package booking is not open on this page.",
-  },
-  {
-    id: "after-7pm",
-    question: "How can an after-7pm handoff start moving the same night?",
-    answer:
-      "Traditional parcel carriers shut down evening acceptance and hold freight until the next morning sort. Because long-haul and regional truck drivers already run overnight lanes, packages handed off at partnered truck stops after 7pm can connect with active night departures.",
-  },
-  {
-    id: "handoff-locations",
-    question: "Where do package handoffs take place?",
-    answer:
-      "Handoffs are designed around practical highway truck stops along active freight routes, so drivers do not have to detour into residential neighborhoods or tight city loading zones.",
-  },
-  {
-    id: "prixtrip-relation",
-    question: "What is the connection between PrixPack and PrixTrip?",
-    answer:
-      "PrixPack is built by the team behind PrixTrip, the free trucker app. Joining the driver list connects directly into our driver onboarding pipeline once corridor testing begins.",
-  },
-  {
-    id: "shipper-questions",
-    question: "Where can shippers submit freight or qualification details?",
-    answer:
-      "Shipper qualification questions will open directly on this page before pilot corridors launch.",
-  },
-] as const;
+export interface FaqItem {
+  id: string;
+  question: string;
+  answer: string;
+}
 
-export function FaqSection() {
+/**
+ * Populate with client-supplied FAQ questions and answers once provided.
+ * Kept empty during prelaunch so no unapproved answers are published.
+ */
+export const CLIENT_FAQ_ITEMS: readonly FaqItem[] = [];
+
+interface FaqSectionProps {
+  items?: readonly FaqItem[];
+}
+
+export function FaqSection({ items = CLIENT_FAQ_ITEMS }: FaqSectionProps) {
   return (
     <section
       id="faq"
       aria-labelledby="faq-heading"
       className="scroll-mt-20 border-b border-border"
     >
-      <div className="mx-auto max-w-[1520px] px-4 py-12 sm:px-8 sm:py-20 lg:px-12">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14">
-          <Reveal y={12} duration={0.42} className="lg:col-span-4">
+      <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-8 sm:py-24 lg:px-12">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-16">
+          <Reveal y={12} duration={0.42} className="lg:col-span-5">
             <h2
               id="faq-heading"
-              className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl"
+              className="font-display text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-4xl"
             >
-              Frequently asked questions
+              FAQ
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
-              Straight answers on prelaunch status, truck-stop handoffs, and
-              how drivers join ahead of launch.
+            <p className="mt-3 max-w-[44ch] text-base leading-relaxed text-muted-foreground">
+              Answers on how PrixPack works for drivers and shippers will be
+              published here ahead of launch.
             </p>
           </Reveal>
 
-          <Reveal y={14} delay={0.07} duration={0.46} className="lg:col-span-8">
-            <Accordion
-              defaultValue={["live-status"]}
-              className="rounded-2xl border border-border bg-surface-1/80 px-4 sm:px-6"
-            >
-              {FAQ_ITEMS.map((item) => (
-                <AccordionItem
-                  key={item.id}
-                  value={item.id}
-                  className="border-border"
-                >
-                  <AccordionTrigger className="min-h-[52px] items-center py-4 text-left font-display text-[0.9375rem] font-medium leading-snug text-foreground hover:no-underline hover:text-signal-bright sm:py-5 sm:text-[1.0625rem]">
-                    {item.question}
-                  </AccordionTrigger>
-                  <AccordionContent className="pb-5 text-sm leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
-                    {item.answer}
-                  </AccordionContent>
-                </AccordionItem>
-              ))}
-            </Accordion>
+          <Reveal y={14} delay={0.07} duration={0.46} className="lg:col-span-7">
+            {items.length > 0 ? (
+              <Accordion className="rounded-2xl border border-border bg-surface-1 px-4 sm:px-6">
+                {items.map((item) => (
+                  <AccordionItem
+                    key={item.id}
+                    value={item.id}
+                    className="border-border"
+                  >
+                    <AccordionTrigger className="min-h-[52px] items-center py-4 text-left font-display text-[0.9375rem] font-medium leading-snug text-foreground hover:no-underline hover:text-signal sm:py-5 sm:text-[1.0625rem]">
+                      {item.question}
+                    </AccordionTrigger>
+                    <AccordionContent className="pb-5 text-sm leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
+                      {item.answer}
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            ) : (
+              <div className="rounded-2xl border border-border bg-surface-1 p-6 sm:p-8">
+                <p className="font-mono text-xs tracking-[0.06em] text-signal-secondary uppercase">
+                  Prelaunch FAQ
+                </p>
+                <p className="mt-2.5 text-base font-medium text-foreground">
+                  Frequently asked questions will be added before launch.
+                </p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+                  This section is ready to display client-supplied questions and
+                  answers as soon as they are finalized.
+                </p>
+              </div>
+            )}
           </Reveal>
         </div>
       </div>

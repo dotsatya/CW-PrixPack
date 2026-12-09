@@ -1,36 +1,36 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
-import { Bell, Navigation, ShieldCheck, Timer } from "pulsoicon-react";
+import { Navigation, Package, Timer, Users } from "pulsoicon-react";
 import { DriverOnboardingLink } from "@/components/DriverOnboardingLink";
 import { REVEAL_EASE, Reveal } from "@/components/Reveal";
 
-const BENEFIT_DELAYS = [0.04, 0.095, 0.14, 0.175] as const;
+const BENEFIT_DELAYS = [0.04, 0.09, 0.135, 0.175] as const;
 
 const DRIVER_BENEFITS = [
   {
-    title: "Earn on lanes you already run",
+    title: "Earn on routes you're already running.",
     description:
-      "Turn unused cab or sleeper-berth space on active trips into supplemental income without taking on another trailer or dispatch hassle.",
+      "Put existing miles to work without adding a second trailer or chasing separate freight lanes.",
     Icon: Navigation,
   },
   {
-    title: "Truck-stop handoffs on your schedule",
+    title: "Help move urgent packages.",
     description:
-      "Pickups and drop-offs happen at highway truck stops you already visit for fuel, scales, or rest breaks—not residential cul-de-sacs.",
+      "Carry rush and after-hours shipments between corridors where standard daytime carriers stop.",
+    Icon: Package,
+  },
+  {
+    title: "Flexible handoffs at truck stops.",
+    description:
+      "Coordinate pickups and drop-offs at truck stops along your highway path rather than residential streets.",
     Icon: Timer,
   },
   {
-    title: "Built by the PrixTrip team",
+    title: "Join a new driver network.",
     description:
-      "Created by the team behind PrixTrip, the free trucker app—shaped around real HOS rules, clear handoff verification, and roadside practicality.",
-    Icon: ShieldCheck,
-  },
-  {
-    title: "Priority access when corridors open",
-    description:
-      "Drivers on the prelaunch roster are invited first as regional after-hours lanes go live.",
-    Icon: Bell,
+      "Get on the early driver list from the team behind PrixTrip, the free trucker app.",
+    Icon: Users,
   },
 ] as const;
 
@@ -43,23 +43,22 @@ export function WhyDriveSection() {
       aria-labelledby="why-drive-heading"
       className="scroll-mt-20 border-b border-border"
     >
-      <div className="mx-auto max-w-[1520px] px-4 py-12 sm:px-8 sm:py-20 lg:px-12">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14">
+      <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-8 sm:py-24 lg:px-12">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-5">
             <Reveal y={12} duration={0.44} className="lg:sticky lg:top-24">
               <h2
                 id="why-drive-heading"
-                className="font-display text-2xl font-semibold tracking-[-0.02em] text-foreground sm:text-3xl"
+                className="font-display text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-4xl"
               >
                 Why drive with PrixPack
               </h2>
-              <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-                You are already covering the highway miles overnight. PrixPack lets
-                drivers turn existing routes into paid package handoffs without
-                detouring off freight corridors.
+              <p className="mt-4 max-w-[46ch] text-base leading-relaxed text-muted-foreground">
+                Built around how drivers already operate on the road, with truck-stop
+                handoffs that fit existing routes.
               </p>
 
-              <div className="mt-6 flex flex-col items-stretch gap-3 sm:items-start">
+              <div className="mt-7 flex flex-col items-stretch gap-3 sm:items-start">
                 <DriverOnboardingLink
                   variant="primary"
                   className="min-h-[48px] w-full sm:w-auto"
@@ -89,14 +88,14 @@ export function WhyDriveSection() {
                   }}
                   className="group flex items-start gap-4 py-6 first:pt-5 last:pb-5 sm:gap-5"
                 >
-                  <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-2 text-signal-bright transition-colors duration-150 group-hover:border-signal-bright/35">
+                  <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-1 text-signal transition-colors duration-150 group-hover:border-signal/40">
                     <Icon className="size-4.5" aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
                     <h3 className="font-display text-lg font-semibold tracking-[-0.015em] text-foreground">
                       {title}
                     </h3>
-                    <p className="mt-1.5 max-w-[58ch] text-sm leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
+                    <p className="mt-1.5 max-w-[56ch] text-sm leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
                       {description}
                     </p>
                   </div>
