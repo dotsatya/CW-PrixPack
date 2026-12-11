@@ -12,7 +12,7 @@ export function Footer() {
         <Reveal
           y={12}
           duration={0.44}
-          className="mx-auto flex max-w-[1440px] flex-col items-stretch justify-between gap-6 px-4 py-14 sm:flex-row sm:items-center sm:px-8 sm:py-20 lg:px-12"
+          className="mx-auto flex max-w-[1440px] flex-col items-stretch justify-between gap-5 py-12 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:flex-row sm:items-center sm:gap-6 sm:px-8 sm:py-16 lg:px-12 lg:py-20"
         >
           <div className="max-w-xl">
             <h2 className="font-display text-2xl font-semibold tracking-[-0.025em] text-foreground sm:text-3xl">
@@ -30,7 +30,7 @@ export function Footer() {
       </div>
 
       {/* Footer branding & verified links */}
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-8 lg:px-12">
+      <div className="mx-auto flex max-w-[1440px] flex-col gap-5 pt-8 pb-[calc(2rem+env(safe-area-inset-bottom,0px))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-8 sm:py-10 lg:px-12">
         <div className="flex flex-col gap-1.5">
           <Link
             href="/"
@@ -46,12 +46,12 @@ export function Footer() {
           </p>
         </div>
 
-        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-6 gap-y-1">
+        <nav aria-label="Footer" className="flex flex-wrap items-center gap-x-5 gap-y-1 sm:gap-x-6">
           {NAV_LINKS.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="inline-flex min-h-[40px] items-center text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+              className="inline-flex min-h-[44px] items-center text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
             >
               {item.label}
             </a>

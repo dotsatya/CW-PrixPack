@@ -18,6 +18,7 @@ interface JourneySceneCanvasProps {
   isActive: boolean;
   isMobile: boolean;
   onWebGLError?: () => void;
+  onReady?: () => void;
 }
 
 class SceneErrorBoundary extends Component<
@@ -48,9 +49,11 @@ class SceneErrorBoundary extends Component<
 function SynchronizedJourneyRig({
   progressRef,
   isMobile,
+  onReady,
 }: {
   progressRef: React.MutableRefObject<number>;
   isMobile: boolean;
+  onReady?: () => void;
 }) {
   const dampedProgressRef = useRef(0);
   const tractorWorldPosRef = useRef(
@@ -64,6 +67,7 @@ function SynchronizedJourneyRig({
   const desiredLook = useRef(new THREE.Vector3());
   const currentLook = useRef(new THREE.Vector3());
   const initialized = useRef(false);
+  const readyReported = useRef(false);
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
@@ -133,6 +137,11 @@ function SynchronizedJourneyRig({
     );
 
     state.camera.lookAt(currentLook.current);
+
+    if (!readyReported.current) {
+      readyReported.current = true;
+      onReady?.();
+    }
   });
 
   return (
@@ -164,6 +173,7 @@ export function JourneySceneCanvas({
   isActive,
   isMobile,
   onWebGLError,
+  onReady,
 }: JourneySceneCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -251,6 +261,7 @@ export function JourneySceneCanvas({
             <SynchronizedJourneyRig
               progressRef={progressRef}
               isMobile={isMobile}
+              onReady={onReady}
             />
           </Suspense>
         </Canvas>

@@ -31,8 +31,8 @@ export function FaqSection({ items = CLIENT_FAQ_ITEMS }: FaqSectionProps) {
       aria-labelledby="faq-heading"
       className="scroll-mt-20 border-b border-border"
     >
-      <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-8 sm:py-24 lg:px-12">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-16">
+      <div className="mx-auto max-w-[1440px] py-12 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:py-16 lg:px-12 lg:py-24">
+        <div className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-16">
           <Reveal y={12} duration={0.42} className="lg:col-span-5">
             <h2
               id="faq-heading"
@@ -40,7 +40,7 @@ export function FaqSection({ items = CLIENT_FAQ_ITEMS }: FaqSectionProps) {
             >
               FAQ
             </h2>
-            <p className="mt-3 max-w-[44ch] text-base leading-relaxed text-muted-foreground">
+            <p className="mt-2.5 max-w-[44ch] text-[0.9375rem] leading-relaxed text-muted-foreground sm:mt-3 sm:text-base">
               Answers on how PrixPack works for drivers and shippers will be
               published here ahead of launch.
             </p>
@@ -65,7 +65,7 @@ export function FaqSection({ items = CLIENT_FAQ_ITEMS }: FaqSectionProps) {
                 ))}
               </Accordion>
             ) : (
-              <div className="rounded-2xl border border-border bg-surface-1 p-6 sm:p-8">
+              <div className="rounded-2xl border border-border bg-surface-1 p-5 sm:p-7 lg:p-8">
                 <p className="font-mono text-xs tracking-[0.06em] text-signal-secondary uppercase">
                   Prelaunch FAQ
                 </p>

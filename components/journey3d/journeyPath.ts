@@ -258,16 +258,16 @@ const TRUCK_RELATIVE_CAMERA_KEYS: readonly CameraOffsetKeyframe[] = [
     lookOffset: new THREE.Vector3(-2.5, 1.0, 0.2),
   },
   {
-    // Scene 5: Truck stops cleanly on the right side as Hero text reveals & driver presents box
+    // Scene 5: Closer front-3/4 automotive hero angle on the right while Hero text reveals on the left
     at: 0.94,
-    posOffset: new THREE.Vector3(-1.4, 4.3, 12.6),
-    lookOffset: new THREE.Vector3(-4.9, 1.15, -0.2),
+    posOffset: new THREE.Vector3(5.6, 2.35, 7.6),
+    lookOffset: new THREE.Vector3(-2.75, 1.05, 1.95),
   },
   {
-    // Final showcase pose holding steady on right side while driver shows box to visitor
+    // Final showcase pose closer to truck & driver while driver presents box toward viewer
     at: 1.0,
-    posOffset: new THREE.Vector3(-1.4, 4.1, 12.0),
-    lookOffset: new THREE.Vector3(-4.8, 1.15, -0.2),
+    posOffset: new THREE.Vector3(5.2, 2.15, 7.0),
+    lookOffset: new THREE.Vector3(-2.75, 1.05, 2.1),
   },
 ];
 
@@ -310,12 +310,14 @@ export function sampleTruckTrackingCamera(
     tempPosOffset.y += 2.3;
     tempPosOffset.z += 5.8;
     tempLookOffset.x = THREE.MathUtils.lerp(tempLookOffset.x * 0.45, -0.85, heroT);
+    tempLookOffset.z = THREE.MathUtils.lerp(tempLookOffset.z * 0.5, 0.4, heroT);
     tempLookOffset.y -= 1.45 * heroT;
   } else if (aspect < 1.35) {
     // Tablet / compact landscape: moderate pull-back so truck + hero copy stay balanced
     tempPosOffset.y += 1.0;
     tempPosOffset.z += 2.8;
-    tempLookOffset.x = THREE.MathUtils.lerp(tempLookOffset.x * 0.72, -2.6, heroT);
+    tempLookOffset.x = THREE.MathUtils.lerp(tempLookOffset.x * 0.72, -2.4, heroT);
+    tempLookOffset.z = THREE.MathUtils.lerp(tempLookOffset.z * 0.72, 1.8, heroT);
     tempLookOffset.y -= 0.55 * heroT;
   }
 

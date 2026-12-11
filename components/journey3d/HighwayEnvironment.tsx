@@ -7,10 +7,7 @@ import {
   CORRIDOR_CURVE,
   HERO_POSE_S,
   TRUCK_STOP_A,
-  TRUCK_STOP_A_S,
   TRUCK_STOP_B,
-  TRUCK_STOP_B_S,
-  getRouteFillProgress,
   smoothstep,
 } from "./journeyPath";
 import {
@@ -241,7 +238,10 @@ const HERO_INTO_BAY_YAW = Math.atan2(
   -HERO_CURB.z - HERO_FWD.z * 0.35
 );
 const HERO_FWD_YAW = Math.atan2(HERO_FWD.x, HERO_FWD.z);
-const HERO_VISITOR_YAW = Math.atan2(HERO_CURB.x - 0.15, HERO_CURB.z);
+const HERO_VISITOR_YAW = Math.atan2(
+  HERO_FWD.x * 0.45 + HERO_CURB.x * 0.9,
+  HERO_FWD.z * 0.45 + HERO_CURB.z * 0.9
+);
 
 function lerpAngle(a: number, b: number, t: number): number {
   let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
@@ -404,8 +404,9 @@ function AnimatedDriver({
 
     if (leftLegRef.current) leftLegRef.current.rotation.x = walkSwing;
     if (rightLegRef.current) rightLegRef.current.rotation.x = -walkSwing;
-    if (leftArmRef.current) leftArmRef.current.rotation.x = armLift - walkSwing * 0.6;
-    if (rightArmRef.current) rightArmRef.current.rotation.x = armLift + walkSwing * 0.6;
+    const armBase = armLift + 0.42;
+    if (leftArmRef.current) leftArmRef.current.rotation.x = armBase - walkSwing * 0.6;
+    if (rightArmRef.current) rightArmRef.current.rotation.x = armBase + walkSwing * 0.6;
 
     driver.updateMatrixWorld(true);
     if (handAnchorRef.current) {
@@ -428,70 +429,151 @@ function AnimatedDriver({
         </mesh>
       ) : null}
 
-      {/* Legs pivoted at hip height (y = 0.78) for natural walk stride */}
-      <group ref={leftLegRef} position={[-0.085, 0.78, 0]}>
-        <mesh position={[0, -0.36, 0]} castShadow>
-          <capsuleGeometry args={[0.068, 0.66, 4, 8]} />
-          <meshStandardMaterial color="#161a18" roughness={0.86} />
+      {/* Legs pivoted at hip height (y = 0.84) in indigo-slate work jeans + leather work boots */}
+      <group ref={leftLegRef} position={[-0.09, 0.84, 0]}>
+        <mesh position={[0, -0.35, 0]} castShadow>
+          <capsuleGeometry args={[0.068, 0.58, 4, 8]} />
+          <meshStandardMaterial color="#25313e" roughness={0.88} />
+        </mesh>
+        {/* Work boot */}
+        <mesh position={[0, -0.71, 0.028]} castShadow>
+          <boxGeometry args={[0.115, 0.12, 0.22]} />
+          <meshStandardMaterial color="#2c1f16" roughness={0.82} />
+        </mesh>
+        <mesh position={[0, -0.78, 0.03]}>
+          <boxGeometry args={[0.12, 0.035, 0.23]} />
+          <meshStandardMaterial color="#121211" roughness={0.9} />
         </mesh>
       </group>
-      <group ref={rightLegRef} position={[0.085, 0.78, 0]}>
-        <mesh position={[0, -0.36, 0]} castShadow>
-          <capsuleGeometry args={[0.068, 0.66, 4, 8]} />
-          <meshStandardMaterial color="#161a18" roughness={0.86} />
+      <group ref={rightLegRef} position={[0.09, 0.84, 0]}>
+        <mesh position={[0, -0.35, 0]} castShadow>
+          <capsuleGeometry args={[0.068, 0.58, 4, 8]} />
+          <meshStandardMaterial color="#25313e" roughness={0.88} />
+        </mesh>
+        {/* Work boot */}
+        <mesh position={[0, -0.71, 0.028]} castShadow>
+          <boxGeometry args={[0.115, 0.12, 0.22]} />
+          <meshStandardMaterial color="#2c1f16" roughness={0.82} />
+        </mesh>
+        <mesh position={[0, -0.78, 0.03]}>
+          <boxGeometry args={[0.12, 0.035, 0.23]} />
+          <meshStandardMaterial color="#121211" roughness={0.9} />
         </mesh>
       </group>
 
-      {/* Driver jacket torso */}
-      <mesh position={[0, 1.08, 0]} castShadow>
-        <capsuleGeometry args={[0.155, 0.44, 6, 10]} />
-        <meshStandardMaterial color="#1b221e" roughness={0.78} />
+      {/* Waist belt */}
+      <mesh position={[0, 0.89, 0]} scale={[1, 1, 0.68]}>
+        <cylinderGeometry args={[0.15, 0.15, 0.06, 12]} />
+        <meshStandardMaterial color="#1a1410" roughness={0.75} />
       </mesh>
 
-      {/* PrixPack driver hi-vis green stripe */}
-      <mesh position={[0, 1.1, 0]}>
-        <cylinderGeometry args={[0.162, 0.162, 0.13, 12]} />
-        <meshStandardMaterial
-          color="#27d968"
-          emissive="#27d968"
-          emissiveIntensity={0.18}
-          roughness={0.55}
-        />
+      {/* Tapered trucker work jacket torso (wider shoulders, natural waist) */}
+      <mesh position={[0, 1.15, 0]} scale={[1.05, 1, 0.68]} castShadow>
+        <cylinderGeometry args={[0.185, 0.15, 0.48, 12]} />
+        <meshStandardMaterial color="#293530" roughness={0.78} />
       </mesh>
 
-      {/* Articulated arms */}
-      <group ref={leftArmRef} position={[-0.21, 1.24, 0.04]}>
-        <mesh position={[0, -0.18, 0.06]} castShadow>
-          <capsuleGeometry args={[0.052, 0.34, 4, 8]} />
-          <meshStandardMaterial color="#1b221e" roughness={0.8} />
+      {/* Jacket collar & inner shirt */}
+      <mesh position={[0, 1.39, 0]} scale={[1, 1, 0.78]}>
+        <cylinderGeometry args={[0.088, 0.11, 0.06, 12]} />
+        <meshStandardMaterial color="#1d2622" roughness={0.8} />
+      </mesh>
+
+      {/* Subtle hi-vis reflective shoulder/chest stripes visible above parcel */}
+      {[-0.105, 0.105].map((sx, i) => (
+        <mesh key={i} position={[sx, 1.27, 0.095]} rotation={[-0.12, 0, 0]}>
+          <boxGeometry args={[0.036, 0.22, 0.03]} />
+          <meshStandardMaterial
+            color="#27d968"
+            emissive="#27d968"
+            emissiveIntensity={0.22}
+            roughness={0.5}
+          />
         </mesh>
-        <mesh position={[0, -0.37, 0.16]}>
-          <sphereGeometry args={[0.048, 8, 8]} />
-          <meshStandardMaterial color="#b99379" roughness={0.75} />
+      ))}
+
+      {/* Articulated two-segment arms (shoulder -> upper arm -> bent forearm -> hands holding box sides) */}
+      <group ref={leftArmRef} position={[-0.205, 1.32, 0.0]}>
+        {/* Shoulder cap */}
+        <mesh castShadow>
+          <sphereGeometry args={[0.058, 8, 8]} />
+          <meshStandardMaterial color="#293530" roughness={0.78} />
         </mesh>
+        {/* Upper arm */}
+        <mesh position={[0, -0.12, 0.02]} rotation={[-0.18, 0, 0]} castShadow>
+          <capsuleGeometry args={[0.048, 0.2, 4, 8]} />
+          <meshStandardMaterial color="#293530" roughness={0.8} />
+        </mesh>
+        {/* Forearm angled cleanly forward & slightly inward */}
+        <group position={[0, -0.24, 0.05]} rotation={[-1.08, 0, 0.14]}>
+          <mesh position={[0, -0.12, 0]} castShadow>
+            <capsuleGeometry args={[0.044, 0.2, 4, 8]} />
+            <meshStandardMaterial color="#293530" roughness={0.8} />
+          </mesh>
+          <mesh position={[0, -0.25, 0]}>
+            <sphereGeometry args={[0.046, 8, 8]} />
+            <meshStandardMaterial color="#c0987c" roughness={0.72} />
+          </mesh>
+        </group>
       </group>
-      <group ref={rightArmRef} position={[0.21, 1.24, 0.04]}>
-        <mesh position={[0, -0.18, 0.06]} castShadow>
-          <capsuleGeometry args={[0.052, 0.34, 4, 8]} />
-          <meshStandardMaterial color="#1b221e" roughness={0.8} />
+
+      <group ref={rightArmRef} position={[0.205, 1.32, 0.0]}>
+        <mesh castShadow>
+          <sphereGeometry args={[0.058, 8, 8]} />
+          <meshStandardMaterial color="#293530" roughness={0.78} />
         </mesh>
-        <mesh position={[0, -0.37, 0.16]}>
-          <sphereGeometry args={[0.048, 8, 8]} />
-          <meshStandardMaterial color="#b99379" roughness={0.75} />
+        <mesh position={[0, -0.12, 0.02]} rotation={[-0.18, 0, 0]} castShadow>
+          <capsuleGeometry args={[0.048, 0.2, 4, 8]} />
+          <meshStandardMaterial color="#293530" roughness={0.8} />
         </mesh>
+        <group position={[0, -0.24, 0.05]} rotation={[-1.08, 0, -0.14]}>
+          <mesh position={[0, -0.12, 0]} castShadow>
+            <capsuleGeometry args={[0.044, 0.2, 4, 8]} />
+            <meshStandardMaterial color="#293530" roughness={0.8} />
+          </mesh>
+          <mesh position={[0, -0.25, 0]}>
+            <sphereGeometry args={[0.046, 8, 8]} />
+            <meshStandardMaterial color="#c0987c" roughness={0.72} />
+          </mesh>
+        </group>
       </group>
 
       {/* Live hand anchor in front of driver forearms (guarantees zero box clipping) */}
-      <object3D ref={handAnchorRef} position={[0, 1.06, 0.44]} />
+      <object3D ref={handAnchorRef} position={[0, 1.07, 0.42]} />
 
-      {/* Head & driver cap */}
-      <mesh position={[0, 1.56, 0]} castShadow>
-        <sphereGeometry args={[0.112, 12, 10]} />
-        <meshStandardMaterial color="#b99379" roughness={0.7} />
+      {/* Neck */}
+      <mesh position={[0, 1.44, 0]}>
+        <cylinderGeometry args={[0.048, 0.056, 0.1, 10]} />
+        <meshStandardMaterial color="#b99074" roughness={0.75} />
       </mesh>
-      <mesh position={[0, 1.63, 0.02]}>
-        <cylinderGeometry args={[0.112, 0.118, 0.06, 12]} />
-        <meshStandardMaterial color="#121614" roughness={0.8} />
+
+      {/* Natural head + back hair */}
+      <mesh position={[0, 1.56, 0]} scale={[0.92, 1.06, 0.96]} castShadow>
+        <sphereGeometry args={[0.106, 14, 12]} />
+        <meshStandardMaterial color="#c0987c" roughness={0.72} />
+      </mesh>
+      <mesh position={[0, 1.56, -0.022]} scale={[0.94, 1.02, 0.9]}>
+        <sphereGeometry args={[0.104, 12, 10]} />
+        <meshStandardMaterial color="#231c17" roughness={0.9} />
+      </mesh>
+
+      {/* Full baseball/trucker cap dome + forward visor brim (no crown poking through) */}
+      <mesh position={[0, 1.59, 0]} scale={[0.96, 0.95, 1.02]}>
+        <sphereGeometry args={[0.112, 14, 10, 0, Math.PI * 2, 0, Math.PI * 0.56]} />
+        <meshStandardMaterial color="#141916" roughness={0.8} />
+      </mesh>
+      <mesh position={[0, 1.592, 0.115]} rotation={[0.18, 0, 0]}>
+        <boxGeometry args={[0.175, 0.018, 0.12]} />
+        <meshStandardMaterial color="#141916" roughness={0.78} />
+      </mesh>
+      {/* Tiny green cap patch */}
+      <mesh position={[0, 1.635, 0.1]}>
+        <boxGeometry args={[0.042, 0.028, 0.014]} />
+        <meshStandardMaterial
+          color="#27d968"
+          emissive="#27d968"
+          emissiveIntensity={0.22}
+        />
       </mesh>
     </group>
   );
@@ -1025,7 +1107,6 @@ export function HighwayEnvironment({
   const boulderRef = useRef<THREE.InstancedMesh>(null);
   const guardPostRef = useRef<THREE.InstancedMesh>(null);
   const reflectorRef = useRef<THREE.InstancedMesh>(null);
-  const routeIndicatorRef = useRef<THREE.Mesh>(null);
 
   const roadSamples = useMemo(() => sampleRoadCurveXZ(120), []);
 
@@ -1160,23 +1241,6 @@ export function HighwayEnvironment({
       .filter((g): g is THREE.BufferGeometry => g !== null);
     return { railGeos, allPosts };
   }, []);
-
-  const routeCurve = useMemo(() => {
-    const pts: THREE.Vector3[] = [];
-    const steps = 48;
-    for (let i = 0; i <= steps; i++) {
-      const s = THREE.MathUtils.lerp(TRUCK_STOP_A_S, TRUCK_STOP_B_S, i / steps);
-      const p = CORRIDOR_CURVE.getPointAt(s);
-      p.y += 0.055;
-      pts.push(p);
-    }
-    return new THREE.CatmullRomCurve3(pts);
-  }, []);
-
-  const routeTubeGeo = useMemo(
-    () => new THREE.TubeGeometry(routeCurve, 72, 0.04, 6, false),
-    [routeCurve]
-  );
 
   const { leftEdgeTubeGeo, rightEdgeTubeGeo } = useMemo(() => {
     const leftPts: THREE.Vector3[] = [];
@@ -1359,7 +1423,6 @@ export function HighwayEnvironment({
       terrainGeo.dispose();
       roadGeo.dispose();
       shoulderGeo.dispose();
-      routeTubeGeo.dispose();
       leftEdgeTubeGeo.dispose();
       rightEdgeTubeGeo.dispose();
       guardrails.railGeos.forEach((g) => g.dispose());
@@ -1377,22 +1440,11 @@ export function HighwayEnvironment({
     terrainGeo,
     roadGeo,
     shoulderGeo,
-    routeTubeGeo,
     leftEdgeTubeGeo,
     rightEdgeTubeGeo,
     guardrails,
     textures,
   ]);
-
-  useFrame(() => {
-    if (!routeIndicatorRef.current) return;
-    const fill = getRouteFillProgress(dampedProgressRef.current);
-    const totalIndices = routeTubeGeo.index ? routeTubeGeo.index.count : 0;
-    const ringIndices = 36;
-    const drawCount =
-      Math.floor((totalIndices * fill) / ringIndices) * ringIndices;
-    routeTubeGeo.setDrawRange(0, drawCount);
-  });
 
   return (
     <group>
@@ -1528,18 +1580,6 @@ export function HighwayEnvironment({
           transparent
           opacity={0.42}
           roughness={0.45}
-        />
-      </mesh>
-
-      {/* Restrained muted green route filament */}
-      <mesh ref={routeIndicatorRef} geometry={routeTubeGeo}>
-        <meshStandardMaterial
-          color="#27d968"
-          emissive="#27d968"
-          emissiveIntensity={0.42}
-          transparent
-          opacity={0.76}
-          roughness={0.4}
         />
       </mesh>
 

@@ -43,11 +43,12 @@ app/
 └── page.tsx                   # Landing page composition
 components/
 ├── journey3d/
-│   ├── DeliveryPackage.tsx    # Independent animated 3D cardboard parcel
-│   ├── HighwayEnvironment.tsx # Curved 3D asphalt road, instanced pines/poles, Truck Stops A & B
-│   ├── JourneySceneCanvas.tsx # Lazy-loaded R3F Canvas, camera damping, environment lighting
-│   ├── SemiTruckModel.tsx     # Procedural articulated Class-8 semi-truck fallback
-│   └── journeyPath.ts         # Corridor CatmullRomCurve3, camera waypoints & stage timing
+│   ├── DeliveryPackage.tsx    # Parcel handoffs (Stop A pickup, Stop B delivery, hero showcase box)
+│   ├── HighwayEnvironment.tsx # Sky dome, berms, guardrails, signs, lamps, pines, Stops A & B, AnimatedDriver
+│   ├── JourneySceneCanvas.tsx # R3F Canvas, first-frame readiness signal, damped camera rig & lighting
+│   ├── SemiTruckModel.tsx     # Articulated Class-8 tractor + 53ft trailer, headlight beams & contact AO
+│   ├── journeyPath.ts         # Corridor CatmullRomCurve3, aspect-aware camera waypoints & stage timing
+│   └── proceduralTextures.ts  # Runtime CanvasTexture PBR maps (asphalt, gravel, ground, concrete, sky, decals)
 ├── ui/
 │   ├── accordion.tsx          # FAQ accordion (using pulsoicon-react chevrons)
 │   └── button.tsx             # Base UI button primitive
@@ -55,8 +56,8 @@ components/
 ├── DriverOnboardingLink.tsx   # Shared CTA wired to DRIVER_ONBOARDING_DESTINATION
 ├── FaqSection.tsx             # #faq section ready for client-supplied Q&A items
 ├── Footer.tsx                 # Final CTA ("Be part of the PrixPack network.") and footer links
-├── HeroSection.tsx            # Split editorial hero, shipper mount point, night truck photo
-├── HowItWorksJourney.tsx      # #how-it-works sticky 3D scroll-driven journey + static fallback
+├── HeroSection.tsx            # Legacy standalone hero (copy/layout integrated into HowItWorksJourney)
+├── HowItWorksJourney.tsx      # Opening 3D scroll-driven Hero + Delivery Status HUD, loader & static fallback
 ├── MotionProvider.tsx         # Global MotionConfig with user reduced-motion respect
 ├── Navbar.tsx                 # Sticky top navigation with mobile drawer
 ├── Reveal.tsx                 # Compositor-only scroll reveal wrapper
@@ -71,6 +72,14 @@ public/
     └── highway-night.jpg      # Night highway poster / reduced-motion fallback image
 ```
 
+## 3D Hero & Scroll Experience
+
+- **Scene Loader & Arrival:** Displays an animated PrixPack loader overlay (`pp-loader-sweep`) until `JourneySceneCanvas` renders its first WebGL frame (`onReady`).
+- **5-Step Delivery Status Stepper:** Collapsible dark status card tracking `Job Accepted`, `Travelling toward pickup`, `Picked Up`, `In Transit`, and `Delivered` with clickable scroll-to-stage navigation (collapsed by default on `< 640px` phones).
+- **Single Animated Driver Choreography:** One `AnimatedDriver` exits the tractor cab at Truck Stop A to receive the parcel from the origin shipper, loads it into the trailer bay, rides inside during highway transit, delivers it to the casually dressed customer at Truck Stop B, and steps out again at the final right-side hero pose holding a second parcel toward the viewer.
+- **Final Hero Reveal:** As the truck stops in a front three-quarter angle on the right, the left-side hero headline (`From anytime to anyplace.`), CTAs, after-7pm Moon badge, and 4-pillar feature bar reveal cleanly.
+- **Mobile, Tablet & Accessibility:** `sampleTruckTrackingCamera` adapts framing by live canvas aspect ratio (`aspect < 0.85` portrait phones/tablets and `aspect < 1.35` compact tablets), while `prefers-reduced-motion` or WebGL unavailability switches automatically to a static interactive fallback.
+
 ## Client Integration Points
 
 ### 1. Driver Onboarding URL / Flow
@@ -82,7 +91,7 @@ All `"Join the driver list"` CTAs read from `DRIVER_ONBOARDING_DESTINATION` in [
 
 ### 2. Shipper Qualification Questions
 
-A commented JSX mount point sits directly below the `"From anytime to anyplace."` headline in [`components/HeroSection.tsx`](components/HeroSection.tsx):
+A commented JSX mount point sits directly below the `"From anytime to anyplace."` headline in [`components/HowItWorksJourney.tsx`](components/HowItWorksJourney.tsx) (and [`components/HeroSection.tsx`](components/HeroSection.tsx)):
 
 ```tsx
 {/* Mount point: inject client-supplied shipper qualification questions here once supplied */}

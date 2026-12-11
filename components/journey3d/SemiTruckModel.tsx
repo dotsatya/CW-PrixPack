@@ -365,13 +365,13 @@ export function SemiTruckModel({
           </mesh>
         ))}
 
-        {[0.82, -0.82].map((xPos, i) => (
+        {[0.76, -0.76].map((xPos, i) => (
           <mesh
             key={i}
-            position={[xPos, 0.52, -0.25]}
+            position={[xPos, 0.54, 0.28]}
             rotation={[Math.PI / 2, 0, 0]}
           >
-            <cylinderGeometry args={[0.24, 0.24, 1.5, 14]} />
+            <cylinderGeometry args={[0.22, 0.22, 1.18, 14]} />
             <primitive object={materials.chrome} attach="material" />
           </mesh>
         ))}

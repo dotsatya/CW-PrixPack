@@ -9,11 +9,11 @@ export function WhatsComingSection() {
       aria-labelledby="whats-coming-heading"
       className="scroll-mt-20 border-b border-border bg-surface-1/40"
     >
-      <div className="mx-auto max-w-[1440px] px-4 py-14 sm:px-8 sm:py-24 lg:px-12">
+      <div className="mx-auto max-w-[1440px] py-12 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:py-16 lg:px-12 lg:py-24">
         <Reveal
           y={12}
           duration={0.44}
-          className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-16"
+          className="grid grid-cols-1 gap-6 sm:gap-8 lg:grid-cols-12 lg:items-start lg:gap-16"
         >
           <div className="lg:col-span-5">
             <div className="inline-flex items-center gap-2 rounded-full border border-border bg-surface-1 px-3 py-1">
@@ -32,11 +32,11 @@ export function WhatsComingSection() {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-border bg-surface-1 p-6 sm:p-8">
-              <p className="font-display text-xl font-medium leading-snug tracking-[-0.015em] text-foreground sm:text-2xl">
+            <div className="rounded-2xl border border-border bg-surface-1 p-5 sm:p-7 lg:p-8">
+              <p className="font-display text-lg font-medium leading-snug tracking-[-0.015em] text-foreground sm:text-2xl">
                 PrixPack is coming soon — not live yet.
               </p>
-              <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-muted-foreground">
+              <p className="mt-3 max-w-[60ch] text-[0.9375rem] leading-relaxed text-muted-foreground sm:mt-4 sm:text-base">
                 We are preparing the early driver network ahead of launch so rush
                 and after-hours packages can move between truck stops with drivers
                 who are already headed that way.

@@ -6,7 +6,18 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { Check, ChevronDown, ChevronUp, CirclePlay, Truck } from "pulsoicon-react";
+import {
+  Check,
+  ChevronDown,
+  ChevronUp,
+  CirclePlay,
+  Moon,
+  ShieldCheck,
+  Truck,
+  Users,
+  Zap,
+} from "pulsoicon-react";
+import { BrandMark } from "@/components/BrandMark";
 import { DriverOnboardingLink } from "@/components/DriverOnboardingLink";
 import {
   JOURNEY_STAGES,
@@ -26,6 +37,29 @@ const LazyJourneySceneCanvas = dynamic(
   { ssr: false }
 );
 
+const HERO_PILLARS = [
+  {
+    title: "Fast & Flexible",
+    subtitle: "After-hours & rush dispatch",
+    Icon: Zap,
+  },
+  {
+    title: "Truck-Stop Network",
+    subtitle: "Drivers already on the move",
+    Icon: Truck,
+  },
+  {
+    title: "Reliable & Secure",
+    subtitle: "Direct verified handoffs",
+    Icon: ShieldCheck,
+  },
+  {
+    title: "Built for Both Sides",
+    subtitle: "For shippers and drivers",
+    Icon: Users,
+  },
+] as const;
+
 /**
  * Scroll-driven 3D Truck Journey (`#how-it-works`).
  * Uses native document scrolling over a 420vh sticky runway with GSAP ScrollTrigger
@@ -42,6 +76,7 @@ export function HowItWorksJourney() {
   const progressRef = useRef(0);
 
   const [isVisible, setIsVisible] = useState(true);
+  const [isSceneReady, setIsSceneReady] = useState(false);
   const [activeStage, setActiveStage] = useState<JourneyStageId>(0);
   const [heroRevealed, setHeroRevealed] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
@@ -93,6 +128,13 @@ export function HowItWorksJourney() {
       activeObserver.disconnect();
     };
   }, []);
+
+  // Safety timeout so loader always clears cleanly if WebGL readiness callback is delayed
+  useEffect(() => {
+    if (isSceneReady || reduceMotion || webglFailed) return;
+    const timer = window.setTimeout(() => setIsSceneReady(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [isSceneReady, reduceMotion, webglFailed]);
 
   // Drive scroll progress smoothly via GSAP ScrollTrigger without hijacking native scroll
   useGSAP(
@@ -171,8 +213,8 @@ export function HowItWorksJourney() {
     >
       {useStaticFallback ? (
         /* Reduced-motion / non-WebGL static Hero + interactive stepper fallback */
-        <div className="mx-auto max-w-[1440px] px-4 pt-10 pb-16 sm:px-8 sm:pt-14 sm:pb-24 lg:px-12">
-          <div className="mb-10 max-w-2xl space-y-4">
+        <div className="mx-auto max-w-[1440px] pt-10 pb-14 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:pt-14 sm:pb-16 lg:px-12 lg:pb-24">
+          <div className="mb-8 max-w-2xl space-y-4 sm:mb-10">
             <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-signal-bright/30 bg-surface-2/90 px-3.5 py-1.5">
               <span className="size-2 rounded-full bg-signal" aria-hidden="true" />
               <span className="text-xs font-medium text-foreground">
@@ -274,29 +316,45 @@ export function HowItWorksJourney() {
           className="relative h-[460vh] md:h-[560vh]"
         >
           <div className="sticky top-16 h-[calc(100dvh-4rem)] w-full overflow-hidden bg-[#080A09]">
-            {/* Poster image stays visible underneath while WebGL chunk loads */}
+            {/* Eager-mounted Three.js / R3F Hero Scene with smooth fade-in arrival */}
             <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-25 transition-opacity duration-500"
+              className={cn(
+                "absolute inset-0 transition-[opacity,transform] duration-700 ease-out",
+                isSceneReady ? "scale-100 opacity-100" : "scale-[1.015] opacity-0"
+              )}
             >
-              <Image
-                src={highwayNightPhoto}
-                alt=""
-                fill
-                priority
-                sizes="100vw"
-                className="object-cover object-center opacity-50"
-              />
-            </div>
-
-            {/* Eager-mounted Three.js / R3F Hero Scene */}
-            <div className="absolute inset-0">
               <LazyJourneySceneCanvas
                 progressRef={progressRef}
                 isActive={isVisible}
                 isMobile={isMobile}
                 onWebGLError={() => setWebglFailed(true)}
+                onReady={() => setIsSceneReady(true)}
               />
+            </div>
+
+            {/* Animated PrixPack Loader Overlay while 3D scene & textures initialize */}
+            <div
+              aria-hidden={isSceneReady}
+              className={cn(
+                "pointer-events-none absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#080A09] px-6 transition-opacity duration-500 ease-out",
+                isSceneReady ? "opacity-0" : "opacity-100"
+              )}
+            >
+              <div className="flex flex-col items-center gap-5">
+            
+                  <BrandMark />
+              
+
+                <div className="flex flex-col items-center gap-2 text-center">
+                  <div className="flex items-center gap-2 text-xs font-medium tracking-[0.08em] text-foreground uppercase">
+                    <Truck className="size-3.5 text-signal" aria-hidden="true" />
+                    <span>Preparing 3D corridor</span>
+                  </div>
+                  <div className="h-0.5 w-48 overflow-hidden rounded-full bg-white/[0.08]">
+                    <div className="pp-loader-sweep h-full w-20 rounded-full bg-gradient-to-r from-transparent via-signal to-transparent" />
+                  </div>
+                </div>
+              </div>
             </div>
 
             {/* Top & bottom subtle readable edge scrims (does not block scroll) */}
@@ -309,13 +367,13 @@ export function HowItWorksJourney() {
               className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#080A09]/95 via-[#080A09]/55 to-transparent"
             />
 
-            {/* Minimal Delivery Status & Route Overlay (fades out at final Hero reveal) */}
+            {/* Minimal Delivery Status & Route Overlay (arrives with 3D scene, fades at Hero reveal) */}
             <div
               ref={hudOverlayRef}
-              aria-hidden={heroRevealed}
+              aria-hidden={heroRevealed || !isSceneReady}
               className={cn(
-                "pointer-events-none relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-between pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:pt-6 sm:pb-7 lg:px-12",
-                heroRevealed ? "invisible" : "visible"
+                "pointer-events-none relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-between pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] transition-opacity duration-500 sm:px-8 sm:pt-6 sm:pb-7 lg:px-12",
+                heroRevealed || !isSceneReady ? "invisible opacity-0" : "visible opacity-100"
               )}
             >
               {/* Top Row: Collapsible Delivery Status Milestone Stepper */}
@@ -453,8 +511,9 @@ export function HowItWorksJourney() {
                   ) : null}
                 </div>
 
-                <span className="hidden rounded-full border border-border/80 bg-[#080A09]/75 px-3 py-1.5 font-mono text-[11px] text-muted-foreground backdrop-blur-sm md:inline">
-                  Scroll to advance route
+                <span className="shrink-0 rounded-full border border-border/80 bg-[#080A09]/75 px-2.5 py-1.5 font-mono text-[10px] text-muted-foreground backdrop-blur-sm sm:px-3 sm:text-[11px]">
+                  <span className="sm:hidden">Scroll</span>
+                  <span className="hidden sm:inline">Scroll to follow the journey</span>
                 </span>
               </div>
 
@@ -498,65 +557,113 @@ export function HowItWorksJourney() {
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060807] via-[#060807]/88 via-48% to-transparent lg:bg-gradient-to-r lg:from-[#060807]/92 lg:via-[#060807]/68 lg:via-46% lg:to-transparent"
               />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none hidden absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#060807] via-[#060807]/70 to-transparent lg:block"
+              />
 
-              <div className="relative mx-auto w-full max-w-[1520px] pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:pb-10 lg:px-12 lg:py-12">
-                <div className="flex max-w-[540px] flex-col gap-2.5 sm:gap-4 lg:gap-5">
-                  {/* Prelaunch status indicator */}
-                  <div className="inline-flex w-fit items-center gap-2 rounded-full border border-signal-bright/30 bg-surface-2/90 px-3 py-1 backdrop-blur-sm sm:gap-2.5 sm:px-3.5 sm:py-1.5">
-                    <span className="relative flex size-2" aria-hidden="true">
-                      <span className="pp-live-ring absolute inline-flex size-full rounded-full bg-signal-bright" />
-                      <span className="relative inline-flex size-2 rounded-full bg-signal" />
-                    </span>
-                    <span className="text-[11px] font-medium tracking-[0.01em] text-foreground sm:text-xs">
-                      Coming soon - not live yet
-                    </span>
-                  </div>
+              <div className="relative mx-auto flex w-full max-w-[1440px] flex-col gap-5 pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:gap-6 sm:px-8 sm:pb-7 lg:gap-8 lg:px-12 lg:py-8">
+                <div className="grid grid-cols-1 items-end gap-5 sm:grid-cols-12 sm:gap-6 lg:gap-10">
+                  <div className="flex max-w-[540px] flex-col gap-2.5 sm:col-span-7 sm:gap-3.5 lg:col-span-6 lg:gap-5">
+                    {/* Prelaunch status indicator */}
+                    <div className="inline-flex w-fit items-center gap-2 rounded-full border border-signal-bright/30 bg-surface-2/90 px-3 py-1 backdrop-blur-sm sm:gap-2.5 sm:px-3.5 sm:py-1.5">
+                      <span className="relative flex size-2" aria-hidden="true">
+                        <span className="pp-live-ring absolute inline-flex size-full rounded-full bg-signal-bright" />
+                        <span className="relative inline-flex size-2 rounded-full bg-signal" />
+                      </span>
+                      <span className="text-[11px] font-medium tracking-[0.01em] text-foreground sm:text-xs">
+                        Coming soon - not live yet
+                      </span>
+                    </div>
 
-                  {/* Approved hero headline */}
-                  <h1
-                    id="hero-headline"
-                    className="font-display text-[1.85rem] font-semibold leading-[1.06] tracking-[-0.03em] text-balance text-foreground sm:text-[2.75rem] lg:text-[3.5rem]"
-                  >
-                    From anytime{" "}
-                    <span className="block text-signal-bright">to anyplace.</span>
-                  </h1>
-
-                  {/* Mount point: inject client-supplied shipper qualification questions here once supplied */}
-
-                  {/* Service explanation */}
-                  <p className="max-w-[54ch] text-[0.875rem] leading-[1.52] text-[#C5D0C9] sm:text-[1rem] sm:leading-[1.6] lg:text-[1.0625rem]">
-                    Rush and after-hours packages moving through active highway freight—handed
-                    off directly with verified truck drivers at truck stops, so urgent shipments
-                    keep rolling after traditional parcel cutoffs close.
-                  </p>
-
-                  {/* Primary & Secondary CTAs */}
-                  <div className="grid grid-cols-1 gap-2 pt-0.5 min-[380px]:grid-cols-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:pt-1">
-                    <DriverOnboardingLink
-                      variant="primary"
-                      className="min-h-[44px] w-full text-[13px] sm:min-h-[48px] sm:w-auto sm:text-sm"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-                      className="pp-pressable group inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 text-[13px] font-medium text-foreground backdrop-blur-sm active:bg-white/[0.09] hover:border-signal-bright/45 hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-bright sm:min-h-[48px] sm:w-auto sm:px-6 sm:text-sm"
+                    {/* Approved hero headline */}
+                    <h1
+                      id="hero-headline"
+                      className="font-display text-[1.85rem] font-semibold leading-[1.06] tracking-[-0.03em] text-balance text-foreground sm:text-[2.75rem] lg:text-[3.5rem]"
                     >
-                      <CirclePlay
-                        className="size-4 text-signal-bright transition-colors"
-                        aria-hidden="true"
+                      From anytime{" "}
+                      <span className="block text-signal-bright">to anyplace.</span>
+                    </h1>
+
+                    {/* Mount point: inject client-supplied shipper qualification questions here once supplied */}
+
+                    {/* Service explanation */}
+                    <p className="max-w-[54ch] text-[0.875rem] leading-[1.52] text-[#C5D0C9] sm:text-[1rem] sm:leading-[1.6] lg:text-[1.0625rem]">
+                      Rush and after-hours packages moving through active highway freight—handed
+                      off directly with verified truck drivers at truck stops, so urgent shipments
+                      keep rolling after traditional parcel cutoffs close.
+                    </p>
+
+                    {/* Primary & Secondary CTAs */}
+                    <div className="grid grid-cols-1 gap-2.5 pt-0.5 min-[430px]:grid-cols-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:pt-1">
+                      <DriverOnboardingLink
+                        variant="primary"
+                        className="min-h-[44px] w-full text-[13px] sm:min-h-[48px] sm:w-auto sm:text-sm"
                       />
-                      <span>See how it works</span>
-                    </button>
+
+                      <button
+                        type="button"
+                        onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                        className="pp-pressable group inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 text-[13px] font-medium text-foreground backdrop-blur-sm active:bg-white/[0.09] hover:border-signal-bright/45 hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-bright sm:min-h-[48px] sm:w-auto sm:px-6 sm:text-sm"
+                      >
+                        <CirclePlay
+                          className="size-4 text-signal-bright transition-colors"
+                          aria-hidden="true"
+                        />
+                        <span>See how it works</span>
+                      </button>
+                    </div>
+
+                    {/* PrixTrip attribution */}
+                    <div className="flex items-center gap-2 pt-0.5 text-xs text-muted-foreground sm:gap-2.5 sm:pt-1 sm:text-sm">
+                      <span className="flex size-5 shrink-0 items-center justify-center rounded-md border border-white/10 bg-surface-2/80 text-signal-bright sm:size-6">
+                        <Truck className="size-3 sm:size-3.5" aria-hidden="true" />
+                      </span>
+                      <span>From the team behind PrixTrip, the free trucker app.</span>
+                    </div>
                   </div>
 
-                  {/* PrixTrip attribution */}
-                  <div className="flex items-center gap-2 pt-0.5 text-xs text-muted-foreground sm:gap-2.5 sm:pt-1 sm:text-sm">
-                    <span className="flex size-5 shrink-0 items-center justify-center rounded-md border border-white/10 bg-surface-2/80 text-signal-bright sm:size-6">
-                      <Truck className="size-3 sm:size-3.5" aria-hidden="true" />
-                    </span>
-                    <span>From the team behind PrixTrip, the free trucker app.</span>
+                  {/* Right bottom-anchored frosted-glass after-7pm badge over night asphalt */}
+                  <div className="hidden sm:col-span-5 sm:flex sm:justify-end lg:col-span-6">
+                    <div className="pointer-events-none max-w-md select-none">
+                      <div className="flex items-start gap-3 rounded-xl border border-white/15 bg-[#070B09]/76 px-4 py-3.5 backdrop-blur-md shadow-[0_14px_36px_-12px_rgba(0,0,0,0.85)]">
+                        <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-signal-bright/30 bg-signal/15 text-signal-bright">
+                          <Moon animated={false} className="size-4" aria-hidden="true" />
+                        </span>
+                        <p className="font-display text-sm font-medium leading-snug tracking-[-0.01em] text-foreground sm:text-[0.9375rem]">
+                          Handed off after 7pm?{" "}
+                          <span className="text-signal-bright">
+                            It can start moving that same night.
+                          </span>
+                        </p>
+                      </div>
+                    </div>
                   </div>
+                </div>
+
+                {/* Docked 4-column feature strip across bottom on tablet & desktop */}
+                <div className="hidden overflow-hidden rounded-2xl border border-white/10 bg-[#0B100D]/88 backdrop-blur-md shadow-[0_24px_60px_-28px_rgba(0,0,0,0.9)] sm:block">
+                  <ul className="grid grid-cols-2 gap-px bg-white/[0.08] lg:grid-cols-4">
+                    {HERO_PILLARS.map(({ title, subtitle, Icon }) => (
+                      <li
+                        key={title}
+                        data-icon-trigger=""
+                        className="flex items-center gap-3 bg-[#0B100D] px-4 py-3.5 lg:gap-3.5 lg:px-6 lg:py-4"
+                      >
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-signal-bright/20 bg-signal/10 text-signal-bright lg:size-10">
+                          <Icon className="size-4 lg:size-4.5" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-display text-sm font-semibold tracking-[-0.01em] text-foreground">
+                            {title}
+                          </p>
+                          <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
+                            {subtitle}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
               </div>
             </div>
