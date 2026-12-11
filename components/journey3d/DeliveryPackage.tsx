@@ -8,12 +8,12 @@ import { TRUCK_STOP_A, TRUCK_STOP_B, smoothstep } from "./journeyPath";
 interface DeliveryPackageProps {
   dampedProgressRef: React.MutableRefObject<number>;
   cargoBayWorldPosRef: React.MutableRefObject<THREE.Vector3>;
+  driverHandsWorldPosRef: React.MutableRefObject<THREE.Vector3>;
   truckHeadingRef: React.MutableRefObject<number>;
 }
 
 const tempPos = new THREE.Vector3();
 const tempStart = new THREE.Vector3();
-const tempMid = new THREE.Vector3();
 const tempEnd = new THREE.Vector3();
 
 /**
@@ -26,18 +26,6 @@ const STOP_A_SHIPPER_HANDS = new THREE.Vector3(
   TRUCK_STOP_A.shipperPos.z - 0.4
 );
 
-const STOP_A_DRIVER_HANDS = new THREE.Vector3(
-  TRUCK_STOP_A.driverPos.x - 0.44,
-  1.06,
-  TRUCK_STOP_A.driverPos.z - 0.14
-);
-
-const STOP_B_DRIVER_HANDS = new THREE.Vector3(
-  TRUCK_STOP_B.driverPos.x - 0.44,
-  1.06,
-  TRUCK_STOP_B.driverPos.z - 0.14
-);
-
 const STOP_B_RECEIVER_HANDS = new THREE.Vector3(
   TRUCK_STOP_B.receiverPos.x - 0.18,
   1.06,
@@ -46,15 +34,17 @@ const STOP_B_RECEIVER_HANDS = new THREE.Vector3(
 
 /**
  * Independent 3D cardboard delivery parcel.
- * Locked 1:1 to `cargoBayWorldPosRef` while aboard the moving truck (zero lag),
- * and smoothly passed via extended hands at both truck stops.
+ * Rides smoothly between the user's hands, the animated driver's live hands
+ * (`driverHandsWorldPosRef`), and the trailer's open cargo bay (`cargoBayWorldPosRef`).
  */
 export function DeliveryPackage({
   dampedProgressRef,
   cargoBayWorldPosRef,
+  driverHandsWorldPosRef,
   truckHeadingRef,
 }: DeliveryPackageProps) {
   const packageRef = useRef<THREE.Group>(null);
+  const showcasePackageRef = useRef<THREE.Group>(null);
 
   useFrame(() => {
     const pkg = packageRef.current;
@@ -64,47 +54,57 @@ export function DeliveryPackage({
     let rotY = 0;
     let scale = 1;
 
-    if (p < 0.21) {
-      // Scene 1: Held cleanly in front of the shipper on the Stop A concrete island
+    if (p < 0.222) {
+      // Scene 1 / Arrival: Held cleanly by origin user waiting at Truck Stop A
       tempPos.copy(STOP_A_SHIPPER_HANDS);
       rotY = 0.08;
-    } else if (p < 0.27) {
-      // Scene 2a: Shipper hands package to driver at Truck Stop A
-      const t = smoothstep(0.21, 0.27, p);
-      tempPos.copy(STOP_A_SHIPPER_HANDS).lerp(STOP_A_DRIVER_HANDS, t);
-      tempPos.y += Math.sin(t * Math.PI) * 0.14;
-      rotY = THREE.MathUtils.lerp(0.08, 0, t);
-    } else if (p < 0.33) {
-      // Scene 2b: Driver places package cleanly into the open side cargo bay
-      const t = smoothstep(0.27, 0.33, p);
-      tempStart.copy(STOP_A_DRIVER_HANDS);
+    } else if (p < 0.256) {
+      // Pickup 1: Driver takes box directly from user's extended hands
+      const t = smoothstep(0.222, 0.256, p);
+      tempPos.copy(STOP_A_SHIPPER_HANDS).lerp(driverHandsWorldPosRef.current, t);
+      tempPos.y += Math.sin(t * Math.PI) * 0.12;
+      rotY = THREE.MathUtils.lerp(0.08, 0.36, t);
+    } else if (p < 0.285) {
+      // Pickup 2: Box turns smoothly in driver's hands toward the open truck storage bay
+      const t = smoothstep(0.256, 0.285, p);
+      tempPos.copy(driverHandsWorldPosRef.current);
+      rotY = THREE.MathUtils.lerp(0.36, -2.42, t);
+    } else if (p < 0.31) {
+      // Pickup 3: Driver places box cleanly into open trailer storage bay
+      const t = smoothstep(0.285, 0.31, p);
+      tempStart.copy(driverHandsWorldPosRef.current);
       tempEnd.copy(cargoBayWorldPosRef.current);
       tempPos.copy(tempStart).lerp(tempEnd, t);
-      tempPos.y += Math.sin(t * Math.PI) * 0.18;
+      tempPos.y += Math.sin(t * Math.PI) * 0.15;
       scale = THREE.MathUtils.lerp(1, 0.82, t);
-      rotY = THREE.MathUtils.lerp(0, truckHeadingRef.current, t);
-    } else if (p < 0.77) {
-      // Scene 3: Locked 1:1 inside the truck's passenger-side cargo bay along the highway
+      rotY = THREE.MathUtils.lerp(-2.42, truckHeadingRef.current, t);
+    } else if (p < 0.742) {
+      // Transit: Locked 1:1 inside truck cargo storage across highway & Stop B parking
       tempPos.copy(cargoBayWorldPosRef.current);
       scale = 0.82;
       rotY = truckHeadingRef.current;
-    } else if (p < 0.83) {
-      // Scene 4a: Driver lifts package out of open bay at Truck Stop B
-      const t = smoothstep(0.77, 0.83, p);
+    } else if (p < 0.778) {
+      // Delivery 1: Driver lifts box out of open truck storage into their hands
+      const t = smoothstep(0.742, 0.778, p);
       tempStart.copy(cargoBayWorldPosRef.current);
-      tempMid.copy(STOP_B_DRIVER_HANDS);
-      tempPos.copy(tempStart).lerp(tempMid, t);
-      tempPos.y += Math.sin(t * Math.PI) * 0.18;
+      tempEnd.copy(driverHandsWorldPosRef.current);
+      tempPos.copy(tempStart).lerp(tempEnd, t);
+      tempPos.y += Math.sin(t * Math.PI) * 0.15;
       scale = THREE.MathUtils.lerp(0.82, 1, t);
-      rotY = THREE.MathUtils.lerp(truckHeadingRef.current, 0, t);
-    } else if (p < 0.89) {
-      // Scene 4b: Driver hands package cleanly into receiver's extended hands
-      const t = smoothstep(0.83, 0.89, p);
-      tempPos.copy(STOP_B_DRIVER_HANDS).lerp(STOP_B_RECEIVER_HANDS, t);
-      tempPos.y += Math.sin(t * Math.PI) * 0.14;
-      rotY = THREE.MathUtils.lerp(0, -0.08, t);
+      rotY = THREE.MathUtils.lerp(truckHeadingRef.current, -2.42, t);
+    } else if (p < 0.805) {
+      // Delivery 2: Box rotates cleanly in driver's hands toward the waiting customer
+      const t = smoothstep(0.778, 0.805, p);
+      tempPos.copy(driverHandsWorldPosRef.current);
+      rotY = THREE.MathUtils.lerp(-2.42, 0.36, t);
+    } else if (p < 0.835) {
+      // Delivery 3: Driver places box cleanly into customer's waiting hands
+      const t = smoothstep(0.805, 0.835, p);
+      tempPos.copy(driverHandsWorldPosRef.current).lerp(STOP_B_RECEIVER_HANDS, t);
+      tempPos.y += Math.sin(t * Math.PI) * 0.12;
+      rotY = THREE.MathUtils.lerp(0.36, -0.08, t);
     } else {
-      // Scene 5: Held cleanly by receiver at Truck Stop B
+      // Delivered: Held cleanly by everyday customer at Truck Stop B
       tempPos.copy(STOP_B_RECEIVER_HANDS);
       rotY = -0.08;
     }
@@ -112,10 +112,34 @@ export function DeliveryPackage({
     pkg.position.copy(tempPos);
     pkg.rotation.y = rotY;
     pkg.scale.setScalar(scale);
+
+    // Second showcase box lifted from cargo bay to show the website visitor at final hero pose
+    const showcase = showcasePackageRef.current;
+    if (showcase) {
+      if (p < 0.968) {
+        showcase.visible = false;
+      } else {
+        showcase.visible = true;
+        if (p < 0.984) {
+          const t = smoothstep(0.97, 0.984, p);
+          tempStart.copy(cargoBayWorldPosRef.current);
+          tempEnd.copy(driverHandsWorldPosRef.current);
+          showcase.position.copy(tempStart).lerp(tempEnd, t);
+          showcase.position.y += Math.sin(t * Math.PI) * 0.14;
+          showcase.scale.setScalar(THREE.MathUtils.lerp(0.82, 1, t));
+          showcase.rotation.y = THREE.MathUtils.lerp(truckHeadingRef.current, -2.5, t);
+        } else {
+          const t = smoothstep(0.984, 0.997, p);
+          showcase.position.copy(driverHandsWorldPosRef.current);
+          showcase.scale.setScalar(1);
+          showcase.rotation.y = THREE.MathUtils.lerp(-2.5, 0.12, t);
+        }
+      }
+    }
   });
 
-  return (
-    <group ref={packageRef} position={STOP_A_SHIPPER_HANDS.toArray()}>
+  const renderParcelMesh = () => (
+    <>
       {/* Corrugated kraft cardboard body */}
       <mesh castShadow receiveShadow>
         <boxGeometry args={[0.42, 0.28, 0.34]} />
@@ -142,6 +166,17 @@ export function DeliveryPackage({
           roughness={0.5}
         />
       </mesh>
-    </group>
+    </>
+  );
+
+  return (
+    <>
+      <group ref={packageRef} position={STOP_A_SHIPPER_HANDS.toArray()}>
+        {renderParcelMesh()}
+      </group>
+      <group ref={showcasePackageRef} visible={false}>
+        {renderParcelMesh()}
+      </group>
+    </>
   );
 }

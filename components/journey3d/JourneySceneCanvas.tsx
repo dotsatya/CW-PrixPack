@@ -57,6 +57,7 @@ function SynchronizedJourneyRig({
     CORRIDOR_CURVE.getPointAt(getTruckSplineProgress(0))
   );
   const cargoBayWorldPosRef = useRef(new THREE.Vector3(-16.1, 0.72, -1.8));
+  const driverHandsWorldPosRef = useRef(new THREE.Vector3(-16.9, 1.04, -0.55));
   const truckHeadingRef = useRef(Math.PI / 2);
 
   const desiredPos = useRef(new THREE.Vector3());
@@ -75,10 +76,12 @@ function SynchronizedJourneyRig({
       dt
     );
 
+    const aspect = state.size.width / Math.max(1, state.size.height);
+
     sampleTruckTrackingCamera(
       dampedProgressRef.current,
       tractorWorldPosRef.current,
-      isMobile,
+      aspect,
       desiredPos.current,
       desiredLook.current
     );
@@ -136,6 +139,7 @@ function SynchronizedJourneyRig({
     <>
       <HighwayEnvironment
         dampedProgressRef={dampedProgressRef}
+        driverHandsWorldPosRef={driverHandsWorldPosRef}
         isMobile={isMobile}
       />
       <SemiTruckModel
@@ -148,6 +152,7 @@ function SynchronizedJourneyRig({
       <DeliveryPackage
         dampedProgressRef={dampedProgressRef}
         cargoBayWorldPosRef={cargoBayWorldPosRef}
+        driverHandsWorldPosRef={driverHandsWorldPosRef}
         truckHeadingRef={truckHeadingRef}
       />
     </>
@@ -184,23 +189,23 @@ export function JourneySceneCanvas({
           frameloop={isActive ? "always" : "never"}
           camera={{
             position: [-26, 4.2, -1],
-            fov: isMobile ? 48 : 38,
+            fov: isMobile ? 54 : 42,
             near: 0.2,
-            far: 160,
+            far: 200,
           }}
           gl={{
             antialias: true,
             powerPreference: "high-performance",
           }}
         >
-          <color attach="background" args={["#080A09"]} />
-          <fog attach="fog" args={["#080A09", 26, 82]} />
+          <color attach="background" args={["#090e0c"]} />
+          <fog attach="fog" args={["#0b120f", 42, 132]} />
 
-          <hemisphereLight args={["#9bb4a5", "#0c110e", 0.72]} />
+          <hemisphereLight args={["#a6bfb0", "#101814", 0.85]} />
           <directionalLight
             position={[-8, 22, 16]}
-            intensity={1.85}
-            color="#eef3ef"
+            intensity={1.95}
+            color="#eef4f0"
             castShadow={!isMobile}
             shadow-mapSize={[1024, 1024]}
             shadow-camera-left={-36}

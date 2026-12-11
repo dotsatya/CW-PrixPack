@@ -1,6 +1,5 @@
 import { FaqSection } from "@/components/FaqSection";
 import { Footer } from "@/components/Footer";
-import { HeroSection } from "@/components/HeroSection";
 import { HowItWorksJourney } from "@/components/HowItWorksJourney";
 import { Navbar } from "@/components/Navbar";
 import { WhatsComingSection } from "@/components/WhatsComingSection";
@@ -11,7 +10,6 @@ export default function Home() {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
       <main id="main-content" className="flex-1">
-        <HeroSection />
         <HowItWorksJourney />
         <WhyDriveSection />
         <WhatsComingSection />

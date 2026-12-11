@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import {
@@ -10,6 +10,10 @@ import {
   getCargoDoorOpenFactor,
   getTruckSplineProgress,
 } from "./journeyPath";
+import {
+  createContactShadowTexture,
+  createHeadlightBeamTexture,
+} from "./proceduralTextures";
 
 interface SemiTruckModelProps {
   dampedProgressRef: React.MutableRefObject<number>;
@@ -132,6 +136,23 @@ export function SemiTruckModel({
       amberMarker,
     };
   }, []);
+
+  const decals = useMemo(() => {
+    if (typeof document === "undefined") {
+      return { contactShadowTex: null, headlightBeamTex: null };
+    }
+    return {
+      contactShadowTex: createContactShadowTexture(),
+      headlightBeamTex: createHeadlightBeamTexture(),
+    };
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      decals.contactShadowTex?.dispose();
+      decals.headlightBeamTex?.dispose();
+    };
+  }, [decals]);
 
   useFrame((_, delta) => {
     const tractor = tractorRef.current;
@@ -361,18 +382,49 @@ export function SemiTruckModel({
         </mesh>
 
         {[-0.68, 0.68].map((xPos, i) => (
-          <mesh key={i} position={[xPos, 0.84, 2.09]}>
-            <boxGeometry args={[0.22, 0.12, 0.04]} />
-            <primitive object={materials.headlight} attach="material" />
-          </mesh>
+          <group key={i}>
+            <mesh position={[xPos, 0.84, 2.09]}>
+              <boxGeometry args={[0.22, 0.12, 0.04]} />
+              <primitive object={materials.headlight} attach="material" />
+            </mesh>
+            {/* Subtle warm automotive low-beam light cone on road ahead */}
+            {decals.headlightBeamTex ? (
+              <mesh
+                position={[xPos * 0.88, 0.042, 6.75]}
+                rotation={[-Math.PI / 2, 0, Math.PI]}
+              >
+                <planeGeometry args={[2.35, 9.2]} />
+                <meshBasicMaterial
+                  map={decals.headlightBeamTex}
+                  transparent
+                  depthWrite={false}
+                  blending={THREE.AdditiveBlending}
+                  opacity={isMobile ? 0.56 : 0.72}
+                />
+              </mesh>
+            ) : null}
+          </group>
         ))}
         <pointLight
-          position={[0, 0.9, 3.3]}
+          position={[0, 0.9, 3.6]}
           color="#ffecc4"
-          intensity={isMobile ? 4.5 : 7}
-          distance={13}
+          intensity={isMobile ? 5.5 : 8.5}
+          distance={16}
           decay={2}
         />
+
+        {/* Soft tractor underbody contact shadow decal */}
+        {decals.contactShadowTex ? (
+          <mesh position={[0, 0.028, 0.12]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[2.55, 5.1]} />
+            <meshBasicMaterial
+              map={decals.contactShadowTex}
+              transparent
+              depthWrite={false}
+              opacity={0.78}
+            />
+          </mesh>
+        ) : null}
 
         {[-0.36, 0, 0.36].map((xPos, i) => (
           <mesh key={i} position={[xPos, 2.52, 0.76]}>
@@ -413,6 +465,41 @@ export function SemiTruckModel({
           <boxGeometry args={[0.012, 0.07, 4.4]} />
           <primitive object={materials.accentGreen} attach="material" />
         </mesh>
+
+        {/* Exterior structural trailer wall ribs catching streetlamp reflections */}
+        {[-6.2, -4.85, -3.5, -2.15, -0.8].map((zPos, i) => (
+          <group key={i}>
+            <mesh position={[0.914, 2.15, zPos]}>
+              <boxGeometry args={[0.014, 2.3, 0.04]} />
+              <primitive object={materials.trailerTrim} attach="material" />
+            </mesh>
+            <mesh position={[-0.914, 2.15, zPos]}>
+              <boxGeometry args={[0.014, 2.3, 0.04]} />
+              <primitive object={materials.trailerTrim} attach="material" />
+            </mesh>
+          </group>
+        ))}
+
+        {/* Rear drive mudflaps */}
+        {[-0.66, 0.66].map((xPos, i) => (
+          <mesh key={i} position={[xPos, 0.42, -7.28]}>
+            <boxGeometry args={[0.42, 0.48, 0.03]} />
+            <primitive object={materials.rubber} attach="material" />
+          </mesh>
+        ))}
+
+        {/* Soft 53ft trailer underbody contact shadow decal */}
+        {decals.contactShadowTex ? (
+          <mesh position={[0, 0.026, -3.55]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[2.55, 8.6]} />
+            <meshBasicMaterial
+              map={decals.contactShadowTex}
+              transparent
+              depthWrite={false}
+              opacity={0.76}
+            />
+          </mesh>
+        ) : null}
 
         {/* Left (driver-side) aero skirt */}
         <mesh position={[0.88, 0.68, -2.75]}>

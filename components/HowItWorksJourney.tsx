@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { Check } from "pulsoicon-react";
+import { Check, ChevronDown, ChevronUp, CirclePlay, Truck } from "pulsoicon-react";
+import { DriverOnboardingLink } from "@/components/DriverOnboardingLink";
 import {
   JOURNEY_STAGES,
   type JourneyStageId,
@@ -35,49 +36,49 @@ export function HowItWorksJourney() {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const hudOverlayRef = useRef<HTMLDivElement>(null);
+  const heroOverlayRef = useRef<HTMLDivElement>(null);
+  const scrollTriggerRef = useRef<ScrollTrigger | null>(null);
   const progressRef = useRef(0);
 
-  const [shouldMount3D, setShouldMount3D] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
+  const [isVisible, setIsVisible] = useState(true);
   const [activeStage, setActiveStage] = useState<JourneyStageId>(0);
+  const [heroRevealed, setHeroRevealed] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [isPhone, setIsPhone] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [webglFailed, setWebglFailed] = useState(false);
+  const [statusOverride, setStatusOverride] = useState<boolean | null>(null);
+  const isStatusExpanded = statusOverride ?? !isPhone;
 
-  // Detect mobile viewport & prefers-reduced-motion cleanly on client
+  // Detect mobile/phone viewport & prefers-reduced-motion cleanly on client
   useEffect(() => {
     const mobileQuery = window.matchMedia("(max-width: 767px)");
+    const phoneQuery = window.matchMedia("(max-width: 639px)");
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const syncPreferences = () => {
       setIsMobile(mobileQuery.matches);
+      setIsPhone(phoneQuery.matches);
       setReduceMotion(motionQuery.matches);
     };
 
     syncPreferences();
     mobileQuery.addEventListener("change", syncPreferences);
+    phoneQuery.addEventListener("change", syncPreferences);
     motionQuery.addEventListener("change", syncPreferences);
 
     return () => {
       mobileQuery.removeEventListener("change", syncPreferences);
+      phoneQuery.removeEventListener("change", syncPreferences);
       motionQuery.removeEventListener("change", syncPreferences);
     };
   }, []);
 
-  // Lazy-mount 3D canvas as user nears section; pause R3F loop when scrolled away
+  // Pause R3F render loop cleanly when scrolled below the hero/journey section
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
-
-    const mountObserver = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          setShouldMount3D(true);
-          mountObserver.disconnect();
-        }
-      },
-      { rootMargin: "350px 0px" }
-    );
 
     const activeObserver = new IntersectionObserver(
       (entries) => {
@@ -86,11 +87,9 @@ export function HowItWorksJourney() {
       { threshold: 0.01 }
     );
 
-    mountObserver.observe(section);
     activeObserver.observe(section);
 
     return () => {
-      mountObserver.disconnect();
       activeObserver.disconnect();
     };
   }, []);
@@ -106,16 +105,35 @@ export function HowItWorksJourney() {
         end: "bottom bottom",
         scrub: true,
         onUpdate: (self) => {
-          progressRef.current = self.progress;
+          const p = self.progress;
+          progressRef.current = p;
+
           if (progressBarRef.current) {
-            progressBarRef.current.style.transform = `scaleX(${self.progress})`;
+            progressBarRef.current.style.transform = `scaleX(${p})`;
           }
-          const nextStage = getJourneyStageIndex(self.progress);
+
+          const hudFade = 1 - Math.min(1, Math.max(0, (p - 0.86) / 0.045));
+          if (hudOverlayRef.current) {
+            hudOverlayRef.current.style.opacity = String(hudFade);
+          }
+
+          const heroReveal = Math.min(1, Math.max(0, (p - 0.895) / 0.055));
+          if (heroOverlayRef.current) {
+            heroOverlayRef.current.style.opacity = String(heroReveal);
+            heroOverlayRef.current.style.transform = `translate3d(0, ${(1 - heroReveal) * 18}px, 0)`;
+          }
+
+          const isHeroActive = p >= 0.9;
+          setHeroRevealed((prev) => (prev === isHeroActive ? prev : isHeroActive));
+
+          const nextStage = getJourneyStageIndex(p);
           setActiveStage((prev) => (prev === nextStage ? prev : nextStage));
         },
       });
+      scrollTriggerRef.current = trigger;
 
       return () => {
+        scrollTriggerRef.current = null;
         trigger.kill();
       };
     },
@@ -125,6 +143,13 @@ export function HowItWorksJourney() {
   const jumpToStage = (stage: (typeof JOURNEY_STAGES)[number]) => {
     if (reduceMotion || webglFailed || !trackRef.current) {
       setActiveStage(stage.id);
+      return;
+    }
+    const trigger = scrollTriggerRef.current;
+    if (trigger) {
+      const targetY =
+        trigger.start + (trigger.end - trigger.start) * stage.scrollTarget;
+      window.scrollTo({ top: targetY, behavior: "smooth" });
       return;
     }
     const rect = trackRef.current.getBoundingClientRect();
@@ -141,35 +166,38 @@ export function HowItWorksJourney() {
     <section
       ref={sectionRef}
       id="how-it-works"
-      aria-labelledby="how-it-works-heading"
+      aria-labelledby="hero-headline"
       className="relative scroll-mt-16 border-b border-border bg-background"
     >
-      {/* Section introduction */}
-      <div className="mx-auto max-w-[1440px] px-4 pt-14 pb-8 sm:px-8 sm:pt-20 sm:pb-10 lg:px-12">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-          <div className="max-w-2xl">
-            <h2
-              id="how-it-works-heading"
-              className="font-display text-2xl font-semibold leading-[1.12] tracking-[-0.025em] text-foreground sm:text-4xl"
-            >
-              How it works along the route
-            </h2>
-            <p className="mt-3 text-base leading-relaxed text-muted-foreground">
-              Scroll to follow a package from truck-stop handoff to arrival at
-              the other end of the corridor.
-            </p>
-          </div>
-          <p className="font-mono text-xs tracking-[0.06em] text-muted-foreground uppercase">
-            {useStaticFallback
-              ? "Interactive route overview"
-              : "Scroll-driven 3D corridor"}
-          </p>
-        </div>
-      </div>
-
       {useStaticFallback ? (
-        /* Reduced-motion / non-WebGL static interactive stepper fallback */
-        <div className="mx-auto max-w-[1440px] px-4 pb-16 sm:px-8 sm:pb-24 lg:px-12">
+        /* Reduced-motion / non-WebGL static Hero + interactive stepper fallback */
+        <div className="mx-auto max-w-[1440px] px-4 pt-10 pb-16 sm:px-8 sm:pt-14 sm:pb-24 lg:px-12">
+          <div className="mb-10 max-w-2xl space-y-4">
+            <div className="inline-flex w-fit items-center gap-2.5 rounded-full border border-signal-bright/30 bg-surface-2/90 px-3.5 py-1.5">
+              <span className="size-2 rounded-full bg-signal" aria-hidden="true" />
+              <span className="text-xs font-medium text-foreground">
+                Coming soon - not live yet
+              </span>
+            </div>
+            <h1
+              id="hero-headline"
+              className="font-display text-[2.15rem] font-semibold leading-[1.05] tracking-[-0.03em] text-foreground sm:text-[3rem] lg:text-[3.5rem]"
+            >
+              From anytime{" "}
+              <span className="block text-signal-bright">to anyplace.</span>
+            </h1>
+            <p className="max-w-[56ch] text-[0.9375rem] leading-[1.6] text-[#C5D0C9] sm:text-[1.0625rem]">
+              Rush and after-hours packages moving through active highway freight—handed
+              off directly with verified truck drivers at truck stops, so urgent shipments
+              keep rolling after traditional parcel cutoffs close.
+            </p>
+            <div className="flex flex-col gap-2.5 pt-1 sm:flex-row sm:items-center sm:gap-3">
+              <DriverOnboardingLink
+                variant="primary"
+                className="min-h-[48px] w-full sm:w-auto"
+              />
+            </div>
+          </div>
           <div className="overflow-hidden rounded-2xl border border-border bg-surface-1">
             <div className="relative aspect-[16/9] w-full sm:aspect-[21/9]">
               <Image
@@ -205,6 +233,7 @@ export function HowItWorksJourney() {
             <div className="grid grid-cols-2 gap-px border-t border-border bg-border sm:grid-cols-5">
               {JOURNEY_STAGES.map((stage) => {
                 const isSelected = stage.id === activeStage;
+                const isCompleted = stage.id < activeStage;
                 return (
                   <button
                     key={stage.id}
@@ -218,14 +247,16 @@ export function HowItWorksJourney() {
                     <span
                       className={cn(
                         "font-mono text-[11px] uppercase",
-                        isSelected ? "text-signal" : "text-muted-foreground"
+                        isSelected || isCompleted
+                          ? "text-signal"
+                          : "text-muted-foreground"
                       )}
                     >
-                      {stage.id === 0
-                        ? "Arrival"
-                        : stage.id === 4
-                          ? "Delivered"
-                          : `Step 0${stage.id}`}
+                      {isCompleted
+                        ? "Completed"
+                        : isSelected
+                          ? "Current status"
+                          : "Pending"}
                     </span>
                     <span className="line-clamp-1 text-xs font-medium text-foreground">
                       {stage.title}
@@ -237,40 +268,36 @@ export function HowItWorksJourney() {
           </div>
         </div>
       ) : (
-        /* Scroll-driven sticky 3D journey runway */
+        /* Scroll-driven sticky 3D Hero + Logistics Journey runway */
         <div
           ref={trackRef}
-          className="relative h-[360vh] md:h-[430vh]"
+          className="relative h-[460vh] md:h-[560vh]"
         >
-          <div className="sticky top-16 h-[calc(100dvh-4rem)] w-full overflow-hidden border-t border-border bg-[#080A09]">
+          <div className="sticky top-16 h-[calc(100dvh-4rem)] w-full overflow-hidden bg-[#080A09]">
             {/* Poster image stays visible underneath while WebGL chunk loads */}
             <div
               aria-hidden="true"
-              className={cn(
-                "pointer-events-none absolute inset-0 transition-opacity duration-500",
-                shouldMount3D ? "opacity-25" : "opacity-80"
-              )}
+              className="pointer-events-none absolute inset-0 opacity-25 transition-opacity duration-500"
             >
               <Image
                 src={highwayNightPhoto}
                 alt=""
                 fill
+                priority
                 sizes="100vw"
                 className="object-cover object-center opacity-50"
               />
             </div>
 
-            {/* Lazy-mounted Three.js / R3F Scene */}
-            {shouldMount3D ? (
-              <div className="absolute inset-0">
-                <LazyJourneySceneCanvas
-                  progressRef={progressRef}
-                  isActive={isVisible}
-                  isMobile={isMobile}
-                  onWebGLError={() => setWebglFailed(true)}
-                />
-              </div>
-            ) : null}
+            {/* Eager-mounted Three.js / R3F Hero Scene */}
+            <div className="absolute inset-0">
+              <LazyJourneySceneCanvas
+                progressRef={progressRef}
+                isActive={isVisible}
+                isMobile={isMobile}
+                onWebGLError={() => setWebglFailed(true)}
+              />
+            </div>
 
             {/* Top & bottom subtle readable edge scrims (does not block scroll) */}
             <div
@@ -282,66 +309,162 @@ export function HowItWorksJourney() {
               className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#080A09]/95 via-[#080A09]/55 to-transparent"
             />
 
-            {/* Minimal HUD Overlay */}
-            <div className="pointer-events-none relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-between px-4 pt-5 pb-6 sm:px-8 sm:pt-7 sm:pb-8 lg:px-12">
-              {/* Top step indicator bar */}
-              <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Minimal Delivery Status & Route Overlay (fades out at final Hero reveal) */}
+            <div
+              ref={hudOverlayRef}
+              aria-hidden={heroRevealed}
+              className={cn(
+                "pointer-events-none relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-between pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:pt-6 sm:pb-7 lg:px-12",
+                heroRevealed ? "invisible" : "visible"
+              )}
+            >
+              {/* Top Row: Collapsible Delivery Status Milestone Stepper */}
+              <div className="flex items-start justify-between gap-3 sm:gap-4">
                 <div
-                  role="tablist"
-                  aria-label="Route stages"
-                  className="pointer-events-auto inline-flex flex-wrap items-center gap-1.5 rounded-full border border-border bg-[#080A09]/80 p-1 backdrop-blur-sm"
+                  className={cn(
+                    "w-full max-w-[260px] overflow-hidden rounded-xl border border-border bg-[#080A09]/88 shadow-lg backdrop-blur-md sm:max-w-[304px]",
+                    heroRevealed ? "pointer-events-none" : "pointer-events-auto"
+                  )}
                 >
-                  {JOURNEY_STAGES.map((stage) => {
-                    const active = stage.id === activeStage;
-                    return (
-                      <button
-                        key={stage.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        onClick={() => jumpToStage(stage)}
-                        className={cn(
-                          "pp-pressable min-h-[34px] rounded-full px-3 font-mono text-[11px] font-medium transition-colors",
-                          active
-                            ? "bg-signal/15 text-signal"
-                            : "text-muted-foreground hover:text-foreground"
-                        )}
-                      >
-                        {stage.id === 0
-                          ? "Arrive"
-                          : stage.id === 4
-                            ? "Complete"
-                            : `0${stage.id}`}
-                      </button>
-                    );
-                  })}
+                  <button
+                    type="button"
+                    aria-expanded={isStatusExpanded}
+                    onClick={() => setStatusOverride(!isStatusExpanded)}
+                    className="flex min-h-[44px] w-full items-center justify-between gap-3 px-3.5 py-2 text-left transition-colors hover:bg-white/[0.03] sm:px-4 sm:py-2.5"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[11px] font-medium tracking-wide text-muted-foreground">
+                        Delivery Status
+                      </p>
+                      <p className="truncate font-display text-sm font-semibold text-signal sm:text-[15px]">
+                        {currentStage.title}
+                      </p>
+                    </div>
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground">
+                      {isStatusExpanded ? (
+                        <ChevronUp
+                          animated={false}
+                          className="size-4"
+                          aria-hidden="true"
+                        />
+                      ) : (
+                        <ChevronDown
+                          animated={false}
+                          className="size-4"
+                          aria-hidden="true"
+                        />
+                      )}
+                    </span>
+                  </button>
+
+                  {isStatusExpanded ? (
+                    <div
+                      role="tablist"
+                      aria-label="Delivery status milestones"
+                      className="border-t border-border/80 bg-[#111512]/88 px-4 py-2.5"
+                    >
+                      {JOURNEY_STAGES.map((stage, index) => {
+                        const isCompleted =
+                          stage.id < activeStage ||
+                          (stage.isFinal === true && activeStage === 4);
+                        const isCurrent =
+                          stage.id === activeStage && !stage.isFinal;
+                        const isFinalActive =
+                          stage.isFinal === true && activeStage === 4;
+                        const isLast = index === JOURNEY_STAGES.length - 1;
+
+                        const stateLabel = isFinalActive
+                          ? "Current status"
+                          : isCompleted
+                            ? "Completed"
+                            : isCurrent
+                              ? "Current status"
+                              : "Pending";
+
+                        return (
+                          <button
+                            key={stage.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={stage.id === activeStage}
+                            onClick={() => jumpToStage(stage)}
+                            className="group relative flex w-full items-start gap-3 py-1.5 text-left focus-visible:outline-none"
+                          >
+                            {/* Milestone node + connecting rail */}
+                            <div className="relative flex w-5 shrink-0 flex-col items-center pt-0.5">
+                              {isCompleted ? (
+                                <span className="relative z-10 flex size-[18px] items-center justify-center rounded-full border border-signal bg-signal/15 text-signal">
+                                  <Check
+                                    animated={false}
+                                    className="size-2.5"
+                                    aria-hidden="true"
+                                  />
+                                </span>
+                              ) : isCurrent ? (
+                                <span className="relative z-10 flex size-[18px] items-center justify-center rounded-full border border-signal bg-[#080A09]">
+                                  <span className="size-2 rounded-full bg-signal" />
+                                </span>
+                              ) : (
+                                <span className="relative z-10 size-[18px] rounded-full bg-white/[0.16]" />
+                              )}
+
+                              {!isLast ? (
+                                <span
+                                  aria-hidden="true"
+                                  className={cn(
+                                    "mt-1 h-5 w-px",
+                                    isCompleted
+                                      ? "bg-signal/45"
+                                      : "bg-white/[0.12]"
+                                  )}
+                                />
+                              ) : null}
+                            </div>
+
+                            {/* Milestone label + status */}
+                            <div className="min-w-0 flex-1 pb-0.5">
+                              <p
+                                className={cn(
+                                  "truncate text-[13px] leading-tight transition-colors",
+                                  isCurrent || isFinalActive
+                                    ? "font-semibold text-signal"
+                                    : isCompleted
+                                      ? "font-medium text-foreground group-hover:text-signal"
+                                      : "font-medium text-muted-foreground group-hover:text-foreground/80"
+                                )}
+                              >
+                                {stage.title}
+                              </p>
+                              <p
+                                className={cn(
+                                  "mt-0.5 text-[11px] leading-tight",
+                                  isCurrent || isFinalActive
+                                    ? "text-signal/90"
+                                    : "text-muted-foreground/85"
+                                )}
+                              >
+                                {stateLabel}
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  ) : null}
                 </div>
 
-                <span className="hidden font-mono text-[11px] text-muted-foreground sm:inline">
+                <span className="hidden rounded-full border border-border/80 bg-[#080A09]/75 px-3 py-1.5 font-mono text-[11px] text-muted-foreground backdrop-blur-sm md:inline">
                   Scroll to advance route
                 </span>
               </div>
 
-              {/* Bottom editorial caption + restrained green progress rail */}
-              <div className="flex flex-col gap-4">
-                <div className="max-w-xl rounded-xl border border-border bg-[#080A09]/84 px-5 py-4 backdrop-blur-sm sm:px-6 sm:py-5">
-                  <div className="flex items-center gap-2.5">
-                    {currentStage.isFinal ? (
-                      <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-signal/35 bg-signal/15 text-signal">
-                        <Check className="size-3.5" aria-hidden="true" />
-                      </span>
-                    ) : (
-                      <span
-                        aria-hidden="true"
-                        className="size-2 shrink-0 rounded-full bg-signal"
-                      />
-                    )}
-                    <h3 className="font-display text-lg font-semibold tracking-[-0.015em] text-foreground sm:text-xl">
-                      {currentStage.title}
-                    </h3>
-                  </div>
-
-                  <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground sm:text-[0.9375rem]">
+              {/* Bottom compact route caption + hairline green progress rail */}
+              <div className="flex flex-col gap-3">
+                <div className="max-w-xl rounded-lg border border-border/80 bg-[#080A09]/82 px-4 py-2.5 backdrop-blur-sm sm:px-5 sm:py-3">
+                  <p className="text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                    <span className="font-medium text-foreground">
+                      {currentStage.title}:
+                    </span>{" "}
                     {currentStage.description}
                   </p>
                 </div>
@@ -356,6 +479,84 @@ export function HowItWorksJourney() {
                     style={{ transform: "scaleX(0)", transformOrigin: "left center" }}
                     className="h-full w-full bg-signal"
                   />
+                </div>
+              </div>
+            </div>
+
+            {/* Final-moment Hero Text Reveal on the left while 3D truck rests on the right */}
+            <div
+              ref={heroOverlayRef}
+              aria-hidden={!heroRevealed}
+              style={{ opacity: 0, transform: "translate3d(0, 18px, 0)" }}
+              className={cn(
+                "absolute inset-0 z-20 flex items-end lg:items-center",
+                heroRevealed ? "pointer-events-auto" : "pointer-events-none"
+              )}
+            >
+              {/* Subtle obsidian gradient scrim behind left/bottom copy (keeps 3D truck luminous) */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#060807] via-[#060807]/88 via-48% to-transparent lg:bg-gradient-to-r lg:from-[#060807]/92 lg:via-[#060807]/68 lg:via-46% lg:to-transparent"
+              />
+
+              <div className="relative mx-auto w-full max-w-[1520px] pt-4 pb-[max(1.25rem,env(safe-area-inset-bottom))] pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:pb-10 lg:px-12 lg:py-12">
+                <div className="flex max-w-[540px] flex-col gap-2.5 sm:gap-4 lg:gap-5">
+                  {/* Prelaunch status indicator */}
+                  <div className="inline-flex w-fit items-center gap-2 rounded-full border border-signal-bright/30 bg-surface-2/90 px-3 py-1 backdrop-blur-sm sm:gap-2.5 sm:px-3.5 sm:py-1.5">
+                    <span className="relative flex size-2" aria-hidden="true">
+                      <span className="pp-live-ring absolute inline-flex size-full rounded-full bg-signal-bright" />
+                      <span className="relative inline-flex size-2 rounded-full bg-signal" />
+                    </span>
+                    <span className="text-[11px] font-medium tracking-[0.01em] text-foreground sm:text-xs">
+                      Coming soon - not live yet
+                    </span>
+                  </div>
+
+                  {/* Approved hero headline */}
+                  <h1
+                    id="hero-headline"
+                    className="font-display text-[1.85rem] font-semibold leading-[1.06] tracking-[-0.03em] text-balance text-foreground sm:text-[2.75rem] lg:text-[3.5rem]"
+                  >
+                    From anytime{" "}
+                    <span className="block text-signal-bright">to anyplace.</span>
+                  </h1>
+
+                  {/* Mount point: inject client-supplied shipper qualification questions here once supplied */}
+
+                  {/* Service explanation */}
+                  <p className="max-w-[54ch] text-[0.875rem] leading-[1.52] text-[#C5D0C9] sm:text-[1rem] sm:leading-[1.6] lg:text-[1.0625rem]">
+                    Rush and after-hours packages moving through active highway freight—handed
+                    off directly with verified truck drivers at truck stops, so urgent shipments
+                    keep rolling after traditional parcel cutoffs close.
+                  </p>
+
+                  {/* Primary & Secondary CTAs */}
+                  <div className="grid grid-cols-1 gap-2 pt-0.5 min-[380px]:grid-cols-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:gap-3 sm:pt-1">
+                    <DriverOnboardingLink
+                      variant="primary"
+                      className="min-h-[44px] w-full text-[13px] sm:min-h-[48px] sm:w-auto sm:text-sm"
+                    />
+
+                    <button
+                      type="button"
+                      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                      className="pp-pressable group inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-white/[0.04] px-4 text-[13px] font-medium text-foreground backdrop-blur-sm active:bg-white/[0.09] hover:border-signal-bright/45 hover:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-bright sm:min-h-[48px] sm:w-auto sm:px-6 sm:text-sm"
+                    >
+                      <CirclePlay
+                        className="size-4 text-signal-bright transition-colors"
+                        aria-hidden="true"
+                      />
+                      <span>See how it works</span>
+                    </button>
+                  </div>
+
+                  {/* PrixTrip attribution */}
+                  <div className="flex items-center gap-2 pt-0.5 text-xs text-muted-foreground sm:gap-2.5 sm:pt-1 sm:text-sm">
+                    <span className="flex size-5 shrink-0 items-center justify-center rounded-md border border-white/10 bg-surface-2/80 text-signal-bright sm:size-6">
+                      <Truck className="size-3 sm:size-3.5" aria-hidden="true" />
+                    </span>
+                    <span>From the team behind PrixTrip, the free trucker app.</span>
+                  </div>
                 </div>
               </div>
             </div>
