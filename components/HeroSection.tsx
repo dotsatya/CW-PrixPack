@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import type { CSSProperties } from "react";
-import { CirclePlay, Moon } from "pulsoicon-react";
+import { ArrowRight, CirclePlay, MapPin } from "pulsoicon-react";
 import { DriverOnboardingLink } from "@/components/DriverOnboardingLink";
 import heroTruckNightPhoto from "@/public/images/hero-truck-night.jpg";
 
@@ -14,20 +14,63 @@ const revealStyle = (delay: number, y: number, duration = 420) =>
     "--reveal-scale": 1,
   }) as CSSProperties;
 
+function AfterSevenBadge() {
+  return (
+    <div className="pointer-events-none inline-flex select-none items-center gap-3 rounded-2xl border border-white/15 bg-[#080A09]/78 px-3.5 py-2.5 backdrop-blur-md shadow-[0_14px_36px_-12px_rgba(0,0,0,0.85)] sm:px-4">
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-signal/15 text-signal-bright">
+        <MapPin animated={false} className="size-4" aria-hidden="true" />
+      </span>
+      <div className="min-w-0 text-left">
+        <p className="font-display text-xs font-medium leading-tight text-foreground sm:text-[0.8125rem]">
+          Handed off after 7pm?
+        </p>
+        <p className="mt-0.5 text-[11px] font-medium leading-tight text-signal-bright sm:text-xs">
+          It can start moving that same night.
+        </p>
+      </div>
+      <span
+        aria-hidden="true"
+        className="hidden size-7 shrink-0 items-center justify-center rounded-full border border-white/15 text-foreground/80 sm:flex"
+      >
+        <ArrowRight animated={false} className="size-3.5" />
+      </span>
+    </div>
+  );
+}
+
 export function HeroSection() {
   return (
     <section
       aria-labelledby="hero-headline"
-      className="border-b border-border bg-background"
+      className="relative overflow-hidden border-b border-border bg-background"
     >
-      <div className="mx-auto max-w-[1280px] pt-8 pb-12 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:pt-12 sm:pb-16 lg:px-10 lg:pt-14 lg:pb-20">
-        <div className="grid grid-cols-1 items-center gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-12">
+      {/* Desktop full-bleed branded PrixPack semi-truck & driver night photography */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 hidden lg:block"
+      >
+        <Image
+          src={heroTruckNightPhoto}
+          alt=""
+          fill
+          priority
+          placeholder="blur"
+          sizes="100vw"
+          className="object-cover object-[72%_52%] brightness-[1.24] contrast-[1.06]"
+        />
+        {/* Seamless obsidian gradient protecting left typography while keeping truck & driver bright */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#060807]/92 via-[#060807]/52 via-38% to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#060807]/45 via-transparent to-transparent" />
+      </div>
+
+      <div className="relative mx-auto max-w-[1280px] pt-8 pb-12 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:pt-12 sm:pb-16 lg:px-10 lg:pt-12 lg:pb-16">
+        <div className="grid grid-cols-1 items-start gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-10">
           {/* Left column: high headline, service intro, shipper qualification slot & CTAs */}
-          <div className="flex flex-col gap-4 sm:gap-5 lg:col-span-6">
+          <div className="flex flex-col gap-4 sm:gap-5 lg:col-span-6 lg:py-4">
             {/* Prominent prelaunch status indicator */}
             <div
               style={revealStyle(0, 0, 300)}
-              className="pp-hero-reveal inline-flex w-fit items-center gap-2.5 rounded-full border border-signal-bright/35 bg-surface-2 px-3.5 py-1.5"
+              className="pp-hero-reveal inline-flex w-fit items-center gap-2.5 rounded-full border border-signal-bright/35 bg-surface-2/90 px-3.5 py-1.5 backdrop-blur-sm"
             >
               <span className="relative flex size-2" aria-hidden="true">
                 <span className="pp-live-ring absolute inline-flex size-full rounded-full bg-signal-bright" />
@@ -62,7 +105,7 @@ export function HeroSection() {
             {/* Internal placeholder for client review only — do not invent questions or a live form */}
             <div
               style={revealStyle(120, 8, 400)}
-              className="pp-hero-reveal rounded-xl border border-dashed border-signal-bright/30 bg-surface-1 px-4 py-3.5"
+              className="pp-hero-reveal rounded-xl border border-dashed border-signal-bright/30 bg-[#0A0E0C]/85 px-4 py-3.5 backdrop-blur-sm"
             >
               <p className="font-mono text-[11px] font-medium tracking-[0.06em] text-signal-bright uppercase">
                 Shipper qualification — internal placeholder
@@ -86,7 +129,7 @@ export function HeroSection() {
 
               <a
                 href="#how-it-works"
-                className="pp-pressable inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-surface-1 px-6 text-sm font-medium text-foreground transition-colors hover:border-signal-bright/45 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-bright sm:w-auto"
+                className="pp-pressable inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-white/15 bg-[#0A0E0C]/80 px-6 text-sm font-medium text-foreground backdrop-blur-sm transition-colors hover:border-signal-bright/45 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-bright sm:w-auto"
               >
                 <CirclePlay
                   className="size-4 text-signal-bright"
@@ -111,42 +154,38 @@ export function HeroSection() {
             </div>
           </div>
 
-          {/* Right column: brightened, clearly recognizable truck/driver/package photograph */}
+          {/* Desktop top-right after-7pm badge floating in open night sky above the PrixPack truck */}
+          <div
+            style={revealStyle(160, 8, 420)}
+            className="pp-hero-reveal hidden lg:col-span-6 lg:flex lg:justify-end lg:pt-1"
+          >
+            <AfterSevenBadge />
+          </div>
+
+          {/* Mobile & Tablet framed photo card with top-right after-7pm badge */}
           <div
             style={revealStyle(140, 10, 440)}
-            className="pp-hero-reveal lg:col-span-6"
+            className="pp-hero-reveal lg:hidden"
           >
             <div className="relative overflow-hidden rounded-2xl border border-border bg-surface-1">
-              <div className="relative aspect-[4/3] w-full sm:aspect-[16/11] lg:aspect-[5/4]">
+              <div className="relative aspect-[16/10] w-full sm:aspect-[16/9]">
                 <Image
                   src={heroTruckNightPhoto}
-                  alt="Truck driver holding a delivery package beside a semi-truck at a well-lit truck stop at night"
+                  alt="Driver holding a package beside a black PrixPack semi-truck under lit truck-stop canopy lights at night"
                   fill
                   priority
                   placeholder="blur"
-                  sizes="(max-width: 1023px) 100vw, 50vw"
-                  className="object-cover object-[68%_38%] brightness-[1.22] contrast-[1.06]"
+                  sizes="100vw"
+                  className="object-cover object-[66%_52%] brightness-[1.24] contrast-[1.05]"
                 />
-                {/* Gentle bottom-only gradient so the truck, driver & package remain bright and clear */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-[#080A09]/85 via-[#080A09]/35 to-transparent"
+                  className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#080A09]/55 via-[#080A09]/15 to-transparent"
                 />
               </div>
 
-              {/* Conditional after-7pm example (not a delivery guarantee) */}
-              <div className="border-t border-border bg-[#0A0E0C]/95 px-4 py-3.5 sm:absolute sm:inset-x-4 sm:bottom-4 sm:rounded-xl sm:border sm:border-white/15 sm:bg-[#080A09]/82 sm:backdrop-blur-md">
-                <div className="flex items-start gap-3">
-                  <span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border border-signal-bright/30 bg-signal/15 text-signal-bright">
-                    <Moon animated={false} className="size-4" aria-hidden="true" />
-                  </span>
-                  <p className="font-display text-sm font-medium leading-snug text-foreground sm:text-[0.9375rem]">
-                    Handed off after 7pm?{" "}
-                    <span className="text-signal-bright">
-                      It can start moving that same night.
-                    </span>
-                  </p>
-                </div>
+              <div className="absolute top-3 right-3 sm:top-4 sm:right-4">
+                <AfterSevenBadge />
               </div>
             </div>
           </div>
