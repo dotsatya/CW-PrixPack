@@ -243,6 +243,11 @@ const HERO_VISITOR_YAW = Math.atan2(
   HERO_FWD.z * 0.45 + HERO_CURB.z * 0.9
 );
 
+const HERO_KEY_LIGHT_POS = HERO_TRACTOR_POS.clone()
+  .addScaledVector(HERO_FWD, 0.6)
+  .addScaledVector(HERO_CURB, 5.2)
+  .setY(4.7);
+
 function lerpAngle(a: number, b: number, t: number): number {
   let diff = ((b - a + Math.PI) % (Math.PI * 2)) - Math.PI;
   if (diff < -Math.PI) diff += Math.PI * 2;
@@ -1733,6 +1738,15 @@ export function HighwayEnvironment({
         dampedProgressRef={dampedProgressRef}
         driverHandsWorldPosRef={driverHandsWorldPosRef}
         contactShadowTex={textures.contactShadow}
+      />
+
+      {/* Dedicated warm key light illuminating the final hero truck & driver */}
+      <pointLight
+        position={[HERO_KEY_LIGHT_POS.x, HERO_KEY_LIGHT_POS.y, HERO_KEY_LIGHT_POS.z]}
+        color="#fff1da"
+        intensity={isMobile ? 34 : 48}
+        distance={26}
+        decay={1.8}
       />
     </group>
   );

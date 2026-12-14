@@ -211,22 +211,22 @@ export function JourneySceneCanvas({
           <color attach="background" args={["#090e0c"]} />
           <fog attach="fog" args={["#0b120f", 42, 132]} />
 
-          <hemisphereLight args={["#a6bfb0", "#101814", 0.85]} />
+          <hemisphereLight args={["#b4ccbd", "#141d18", 1.05]} />
           <directionalLight
-            position={[-8, 22, 16]}
-            intensity={1.95}
-            color="#eef4f0"
+            position={[14, 24, 18]}
+            intensity={2.35}
+            color="#f2f6f3"
             castShadow={!isMobile}
             shadow-mapSize={[1024, 1024]}
-            shadow-camera-left={-36}
-            shadow-camera-right={44}
-            shadow-camera-top={24}
-            shadow-camera-bottom={-24}
+            shadow-camera-left={-42}
+            shadow-camera-right={54}
+            shadow-camera-top={26}
+            shadow-camera-bottom={-26}
             shadow-bias={-0.0004}
           />
           <directionalLight
             position={[20, 9, -20]}
-            intensity={0.7}
+            intensity={0.85}
             color="#a0ddaf"
           />
 
@@ -234,8 +234,8 @@ export function JourneySceneCanvas({
             <Environment resolution={128}>
               <Lightformer
                 form="rect"
-                intensity={1.6}
-                color="#dce5df"
+                intensity={2.2}
+                color="#e4ece7"
                 position={[0, 12, 6]}
                 rotation={[Math.PI / 2, 0, 0]}
                 scale={[28, 8, 1]}

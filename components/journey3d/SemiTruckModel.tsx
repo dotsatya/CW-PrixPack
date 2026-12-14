@@ -59,8 +59,8 @@ export function SemiTruckModel({
 
   const materials = useMemo(() => {
     const cabPaint = new THREE.MeshPhysicalMaterial({
-      color: "#1b201e",
-      metalness: 0.58,
+      color: "#28302b",
+      metalness: 0.56,
       roughness: 0.24,
       clearcoat: 0.92,
       clearcoatRoughness: 0.12,
@@ -88,9 +88,9 @@ export function SemiTruckModel({
       roughness: 0.9,
     });
     const trailerBody = new THREE.MeshStandardMaterial({
-      color: "#232825",
-      metalness: 0.32,
-      roughness: 0.46,
+      color: "#313934",
+      metalness: 0.34,
+      roughness: 0.44,
     });
     const trailerTrim = new THREE.MeshStandardMaterial({
       color: "#9aa29d",
