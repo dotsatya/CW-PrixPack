@@ -44,10 +44,10 @@ export function HeroSection() {
       aria-labelledby="hero-headline"
       className="relative overflow-hidden border-b border-border bg-background"
     >
-      {/* Desktop full-bleed branded PrixPack semi-truck & driver night photography */}
+      {/* Desktop branded PrixPack semi-truck & driver night photography aligned to site container */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 hidden lg:block"
+        className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-full max-w-[1280px] -translate-x-1/2 lg:block"
       >
         <Image
           src={heroTruckNightPhoto}
@@ -55,12 +55,13 @@ export function HeroSection() {
           fill
           priority
           placeholder="blur"
-          sizes="100vw"
-          className="object-cover object-[72%_52%] brightness-[1.24] contrast-[1.06]"
+          sizes="(min-width: 1280px) 1280px, 100vw"
+          className="object-cover object-[88%_52%] brightness-[1.24] contrast-[1.06]"
         />
-        {/* Seamless obsidian gradient protecting left typography while keeping truck & driver bright */}
-        <div className="absolute inset-0 bg-gradient-to-r from-[#060807]/92 via-[#060807]/52 via-38% to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#060807]/45 via-transparent to-transparent" />
+        {/* Seamless obsidian edge fades aligning truck framing with left copy and right container edge */}
+        <div className="absolute inset-0 bg-gradient-to-r from-[#080A09] via-[#080A09]/55 via-38% to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-l from-[#080A09] via-[#080A09]/35 via-8% to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#080A09]/55 via-transparent to-[#080A09]/25" />
       </div>
 
       <div className="relative mx-auto max-w-[1280px] pt-8 pb-12 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:pt-12 sm:pb-16 lg:px-10 lg:pt-12 lg:pb-16">

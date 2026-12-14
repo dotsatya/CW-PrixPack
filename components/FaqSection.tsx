@@ -39,22 +39,24 @@ export function FaqSection({ items = CLIENT_FAQ_ITEMS }: FaqSectionProps) {
     <section
       id="faq"
       aria-labelledby="faq-heading"
-      className="scroll-mt-20 border-b border-border"
+      className="scroll-mt-20 overflow-x-clip border-b border-border"
     >
       <div className="mx-auto max-w-[1280px] py-12 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:py-16 lg:px-10 lg:py-22">
-        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-14">
-          <Reveal y={12} duration={0.42} className="lg:col-span-5">
-            <h2
-              id="faq-heading"
-              className="font-display text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.025em] text-foreground sm:text-[2.125rem] lg:text-[2.375rem]"
-            >
-              FAQ
-            </h2>
-            <p className="mt-3 max-w-[44ch] text-base leading-[1.6] text-muted-foreground">
-              Answers on how PrixPack works for drivers and shippers will be
-              published here using client-approved details ahead of launch.
-            </p>
-          </Reveal>
+        <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-14">
+          <div className="lg:col-span-5">
+            <Reveal y={12} duration={0.44} className="lg:sticky lg:top-24">
+              <h2
+                id="faq-heading"
+                className="font-display text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.025em] text-foreground sm:text-[2.125rem] lg:text-[2.375rem]"
+              >
+                FAQ
+              </h2>
+              <p className="mt-3 max-w-[46ch] text-base leading-[1.6] text-muted-foreground sm:mt-4">
+                Answers on how PrixPack works for drivers and shippers will be
+                published here using client-approved details ahead of launch.
+              </p>
+            </Reveal>
+          </div>
 
           <Reveal y={12} delay={0.06} duration={0.44} className="lg:col-span-7">
             {items.length > 0 ? (

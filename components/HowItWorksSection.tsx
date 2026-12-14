@@ -1,7 +1,10 @@
 "use client";
 
-import { ArrowRight, MapPin, PackageCheck, Route, Truck } from "pulsoicon-react";
-import { Reveal } from "@/components/Reveal";
+import { motion, useReducedMotion } from "motion/react";
+import { MapPin, PackageCheck, Route, Truck } from "pulsoicon-react";
+import { REVEAL_EASE, Reveal } from "@/components/Reveal";
+
+const STEP_DELAYS = [0.04, 0.09, 0.135, 0.175] as const;
 
 const HOW_IT_WORKS_STEPS = [
   {
@@ -31,64 +34,76 @@ const HOW_IT_WORKS_STEPS = [
 ] as const;
 
 export function HowItWorksSection() {
+  const shouldReduceMotion = useReducedMotion();
+
   return (
     <section
       id="how-it-works"
       aria-labelledby="how-it-works-heading"
-      className="scroll-mt-20 border-b border-border bg-surface-1/35"
+      className="scroll-mt-20 overflow-x-clip border-b border-border bg-surface-1/35"
     >
       <div className="mx-auto max-w-[1280px] py-12 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:py-16 lg:px-10 lg:py-22">
-        <Reveal y={12} duration={0.4} className="max-w-2xl">
-          <h2
-            id="how-it-works-heading"
-            className="font-display text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.025em] text-foreground sm:text-[2.125rem] lg:text-[2.375rem]"
-          >
-            How it works
-          </h2>
-          <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-[1.0625rem]">
-            Four straightforward steps built around truck-stop handoffs along
-            active highway routes.
-          </p>
-        </Reveal>
-
-        <ol className="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-          {HOW_IT_WORKS_STEPS.map(({ number, title, description, Icon }, idx) => (
-            <Reveal
-              key={number}
-              y={12}
-              delay={idx * 0.05}
-              duration={0.4}
-              className="group flex flex-col justify-between rounded-2xl border border-border bg-surface-1 p-5 sm:p-6"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="flex size-10 items-center justify-center rounded-xl border border-signal-bright/25 bg-signal/10 text-signal-bright">
-                    <Icon className="size-4.5" aria-hidden="true" />
-                  </span>
-                  <span className="font-mono text-xs font-medium tracking-[0.08em] text-muted-foreground">
-                    {number}
-                  </span>
-                </div>
-
-                <h3 className="mt-5 font-display text-lg font-semibold tracking-[-0.015em] text-foreground sm:text-[1.1875rem]">
-                  {title}
-                </h3>
-                <p className="mt-2 text-[0.9375rem] leading-[1.55] text-muted-foreground">
-                  {description}
-                </p>
-              </div>
-
-              {idx < HOW_IT_WORKS_STEPS.length - 1 ? (
-                <div
-                  aria-hidden="true"
-                  className="mt-5 hidden items-center text-signal/50 lg:flex"
-                >
-                  <ArrowRight animated={false} className="size-4" />
-                </div>
-              ) : null}
+        <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-14">
+          {/* Left column: sticky section title & description */}
+          <div className="lg:col-span-5">
+            <Reveal y={12} duration={0.44} className="lg:sticky lg:top-24">
+              <h2
+                id="how-it-works-heading"
+                className="font-display text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.025em] text-foreground sm:text-[2.125rem] lg:text-[2.375rem]"
+              >
+                How it works
+              </h2>
+              <p className="mt-3 max-w-[46ch] text-base leading-[1.6] text-muted-foreground sm:mt-4">
+                Four straightforward steps built around truck-stop handoffs
+                along active highway routes.
+              </p>
             </Reveal>
-          ))}
-        </ol>
+          </div>
+
+          {/* Right column: icon-and-divider step list */}
+          <div className="lg:col-span-7">
+            <ol className="divide-y divide-border border-y border-border md:grid md:grid-cols-2 md:gap-4 md:divide-y-0 md:border-y-0 lg:block lg:divide-y lg:border-y">
+              {HOW_IT_WORKS_STEPS.map(
+                ({ number, title, description, Icon }, index) => (
+                  <motion.li
+                    key={number}
+                    data-icon-trigger=""
+                    initial={
+                      shouldReduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: 12 }
+                    }
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{
+                      duration: shouldReduceMotion ? 0.2 : 0.4,
+                      delay: shouldReduceMotion ? 0 : STEP_DELAYS[index],
+                      ease: REVEAL_EASE,
+                    }}
+                    className="group flex items-start gap-4 py-5 sm:py-6 md:rounded-2xl md:border md:border-border md:bg-surface-1/60 md:p-5 lg:gap-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:py-6"
+                  >
+                    <span className="mt-0.5 flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-1 text-signal transition-colors duration-150 group-hover:border-signal/40">
+                      <Icon className="size-4.5" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <h3 className="font-display text-lg font-semibold leading-snug tracking-[-0.015em] text-foreground sm:text-[1.1875rem]">
+                          {title}
+                        </h3>
+                        <span className="font-mono text-xs font-medium tracking-[0.08em] text-muted-foreground">
+                          {number}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 max-w-[56ch] text-[0.9375rem] leading-[1.58] text-muted-foreground sm:text-base">
+                        {description}
+                      </p>
+                    </div>
+                  </motion.li>
+                )
+              )}
+            </ol>
+          </div>
+        </div>
       </div>
     </section>
   );
