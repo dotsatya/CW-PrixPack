@@ -47,16 +47,15 @@ components/
 │   └── button.tsx             # Base UI button primitive
 ├── BrandMark.tsx              # PrixPack SVG emblem
 ├── DriverOnboardingLink.tsx   # Shared CTA wired to DRIVER_ONBOARDING_DESTINATION
-├── FaqSection.tsx             # #faq section
-├── Footer.tsx                 # Prelaunch CTA band and footer navigation
-├── HeroSection.tsx            # Full-bleed hero, mount point, 4-pillar strip, night badge
-├── HowItWorksSection.tsx      # #how-it-works asymmetric highway layout & 3-step relay
+├── FaqSection.tsx             # #faq section ready for client-supplied Q&A items
+├── Footer.tsx                 # Design-1-inspired closing CTA + PrixPack by PrixTrip footer
+├── HeroSection.tsx            # Design 2 split editorial hero, shipper placeholder, brightened truck photo
+├── HowItWorksSection.tsx      # #how-it-works static 4-step truck-stop handoff overview
 ├── MotionProvider.tsx         # Global MotionConfig with user reduced-motion respect
-├── Navbar.tsx                 # Sticky top navigation with mobile drawer
+├── Navbar.tsx                 # Sticky top navigation ("PrixPack BY PRIXTRIP") with mobile drawer
 ├── Reveal.tsx                 # Compositor-only scroll reveal wrapper
-├── SpotlightCard.tsx          # Pointer-reactive surface used on roadmap cards
-├── WhatsComingSection.tsx     # #whats-coming prelaunch roadmap phases
-└── WhyDriveSection.tsx        # #why-drive driver benefits section
+├── WhatsComingSection.tsx     # #whats-coming 3-milestone prelaunch overview
+└── WhyDriveSection.tsx        # #why-drive benefits list paired with highway photography
 lib/
 ├── prixpack-config.ts         # Navigation links and configurable driver onboarding destination
 └── utils.ts                   # Class-name helper
@@ -87,7 +86,7 @@ export const DRIVER_ONBOARDING_DESTINATION: DriverOnboardingDestination = {
 
 ### 2. Shipper Qualification Questions
 
-A commented JSX mount point is placed directly below the `"From anytime to anyplace."` headline in [`components/HeroSection.tsx`](components/HeroSection.tsx):
+An internal review placeholder sits directly below the headline and service introduction in [`components/HeroSection.tsx`](components/HeroSection.tsx) (without invented questions or a live form):
 
 ```tsx
 {/* Mount point: inject client-supplied shipper qualification questions here once supplied */}

@@ -12,29 +12,32 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.07] bg-background/85 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1520px] items-center justify-between gap-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 lg:px-12">
+      <div className="mx-auto flex h-16 max-w-[1280px] items-center justify-between gap-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 lg:px-10">
         <Link
           href="/"
           className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-md py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-signal-bright"
-          aria-label="PrixPack home"
+          aria-label="PrixPack by PrixTrip home"
         >
           <BrandMark />
-          <div className="flex items-baseline gap-2">
-            <span className="font-display text-lg font-semibold tracking-[-0.02em] text-foreground">
+          <div className="flex flex-col leading-none">
+            <span className="font-display text-[1.0625rem] font-semibold tracking-[-0.02em] text-foreground">
               PrixPack
+            </span>
+            <span className="mt-1 font-mono text-[9.5px] font-medium tracking-[0.16em] text-muted-foreground uppercase">
+              By PrixTrip
             </span>
           </div>
         </Link>
 
         <nav
           aria-label="Primary"
-          className="hidden items-center gap-8 md:flex"
+          className="hidden items-center gap-5 md:flex lg:gap-8"
         >
           {NAV_LINKS.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="text-sm font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
+              className="text-[0.9375rem] font-medium text-muted-foreground transition-colors duration-150 hover:text-foreground"
             >
               {item.label}
             </a>
