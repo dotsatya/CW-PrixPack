@@ -1,8 +1,8 @@
 # PrixPack — Prelaunch Landing Page
 
-Prelaunch marketing site for **PrixPack**, a freight-corridor package relay built around rush and after-hours shipments moving via truck drivers with truck-stop handoffs.
+Prelaunch marketing site for **PrixPack** (*By PrixTrip*), a freight-corridor package relay built around rush and after-hours shipments carried by truck drivers with truck-stop handoffs.
 
-> **Prelaunch Scope:** PrixPack is currently in prelaunch (`Coming soon - not live yet`). This site intentionally does not include a package delivery-booking flow or rate calculator.
+> **Prelaunch Scope:** PrixPack is currently in prelaunch (`Coming soon - not live yet`). No package booking flow, rate calculator, or live form submission is active, and driver onboarding links stay in a pending state until the confirmed PrixTrip URL is configured.
 
 ## Tech Stack
 
@@ -10,11 +10,57 @@ Prelaunch marketing site for **PrixPack**, a freight-corridor package relay buil
 - **UI & Language:** React `19.3.1`, TypeScript `^5`
 - **Styling:** Tailwind CSS `4.3.3` with CSS design tokens (`app/globals.css`)
 - **Typography:** `Bricolage Grotesque`, `Public Sans`, and `JetBrains Mono` via `next/font/google`
-- **Components & Motion:** shadcn/ui (`@base-ui/react`), `@react-bits/SpotlightCard-TS-TW`, `motion`, and `pulsoicon-react`
+- **Components, Motion & Icons:** shadcn/ui (`@base-ui/react`), `motion`, `pulsoicon-react`
+
+## Key Features & Sections
+
+- **Navigation (`components/Navbar.tsx`):** Sticky header (`1440px` container) with `BrandMark`, section anchors, `DriverOnboardingLink` CTA, and an accessible mobile drawer with safe-area inset handling.
+- **Hero (`components/HeroSection.tsx`):** Editorial split hero pairing `"From anytime to anyplace."` copy and CTAs with night truck-stop photography (`public/images/hero-truck-night.jpg`) and an after-7pm highlight badge (`AfterSevenBadge`).
+- **How It Works (`components/HowItWorksSection.tsx` & `components/HowItWorksGraphic.tsx`):** Borderless 4-stage isometric relay SVG (`Drop off` → `Driver pickup` → `On the road` → `Final handoff`) alongside a 4-step list.
+- **Why Drive (`components/WhyDriveSection.tsx` & `components/why-drive3d/WhyDriveGraphic.tsx`):** Driver value proposition paired with a borderless side-profile semi-truck & package-handoff SVG with animated highway markings (`useReducedMotion()` aware).
+- **What's Coming (`components/WhatsComingSection.tsx`):** Sticky left column featuring a prelaunch highway gantry & parked semi-truck SVG (`COMING SOON / NOT LIVE YET · PRELAUNCH`) paired with the 3-milestone prelaunch overview.
+- **FAQ (`components/FaqSection.tsx`):** Left sticky front-view cab/driver thinking (`?`) SVG paired with an 8-item expandable demo accordion (`CLIENT_FAQ_ITEMS`) ready for client-approved Q&A copy.
+- **Footer (`components/Footer.tsx`):** Aligned `1440px` closing CTA card and minimal footer with section anchors and two-line `From the team behind PrixTrip` / `Coming soon – not live yet.` attribution.
+- **Responsive & SEO:** Safe-area mobile/tablet padding, `min-h-[48px]` touch targets, OpenGraph & Twitter metadata, and `viewport` configuration in `app/layout.tsx`.
+
+## Project Structure
+
+```text
+app/
+├── globals.css                    # Obsidian & signal-green tokens, typography wrapping, reduced-motion rules
+├── layout.tsx                     # Root layout, Google Fonts, SEO metadata, viewport, skip link
+└── page.tsx                       # Landing page composition
+components/
+├── ui/
+│   ├── accordion.tsx              # Base UI FAQ accordion
+│   └── button.tsx                 # Base UI button primitive
+├── BrandMark.tsx                  # PrixPack SVG emblem
+├── DriverOnboardingLink.tsx       # Shared CTA reading DRIVER_ONBOARDING_DESTINATION
+├── FaqSection.tsx                 # #faq section with driver-thinking SVG + 8 demo FAQ items
+├── Footer.tsx                     # Closing CTA banner + minimal PrixPack by PrixTrip footer
+├── HeroSection.tsx                # Split editorial hero with night truck-stop photography
+├── HowItWorksGraphic.tsx          # Borderless 4-step isometric relay SVG
+├── HowItWorksSection.tsx          # #how-it-works section
+├── MotionProvider.tsx             # Global MotionConfig respecting reducedMotion="user"
+├── Navbar.tsx                     # Sticky navigation + responsive mobile drawer
+├── Reveal.tsx                     # Scroll reveal wrapper
+├── SpotlightCard.tsx              # Optional interactive spotlight card component
+├── WhatsComingSection.tsx         # #whats-coming section with prelaunch highway gantry SVG
+├── WhyDriveSection.tsx            # #why-drive section
+└── why-drive3d/
+    ├── WhyDriveGraphic.tsx        # Borderless semi-truck & driver SVG with animated highway lane
+    └── WhyDriveSceneCanvas.tsx    # Reserved module slot
+lib/
+├── prixpack-config.ts             # NAV_LINKS and DRIVER_ONBOARDING_DESTINATION (currently href: null)
+└── utils.ts                       # Class-name helper (cn)
+public/
+└── images/
+    ├── hero-truck-night.jpg       # Night truck-stop hero photograph
+    ├── highway-night.jpg          # Night highway photograph
+    └── why-drive-truck.jpg        # Night truck photograph
+```
 
 ## Getting Started
-
-Install dependencies and run the development server:
 
 ```bash
 npm install
@@ -33,63 +79,16 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 | `npm run lint` | Run ESLint (`eslint-config-next`) |
 | `npx tsc --noEmit` | Run TypeScript type checking |
 
-## Project Structure
+## Configuration
 
-```text
-app/
-├── driver-list/page.tsx       # Prelaunch driver onboarding placeholder route
-├── globals.css                # Obsidian & signal-green tokens, selection, reduced-motion rules
-├── layout.tsx                 # Root layout, Google Fonts, and page metadata
-└── page.tsx                   # Landing page composition
-components/
-├── ui/
-│   ├── accordion.tsx          # FAQ accordion (using pulsoicon-react chevrons)
-│   └── button.tsx             # Base UI button primitive
-├── BrandMark.tsx              # PrixPack SVG emblem
-├── DriverOnboardingLink.tsx   # Shared CTA wired to DRIVER_ONBOARDING_DESTINATION
-├── FaqSection.tsx             # #faq section ready for client-supplied Q&A items
-├── Footer.tsx                 # Design-1-inspired closing CTA + PrixPack by PrixTrip footer
-├── HeroSection.tsx            # Design 2 split editorial hero, shipper placeholder, brightened truck photo
-├── HowItWorksSection.tsx      # #how-it-works static 4-step truck-stop handoff overview
-├── MotionProvider.tsx         # Global MotionConfig with user reduced-motion respect
-├── Navbar.tsx                 # Sticky top navigation ("PrixPack BY PRIXTRIP") with mobile drawer
-├── Reveal.tsx                 # Compositor-only scroll reveal wrapper
-├── WhatsComingSection.tsx     # #whats-coming 3-milestone prelaunch overview
-└── WhyDriveSection.tsx        # #why-drive benefits list paired with highway photography
-lib/
-├── prixpack-config.ts         # Navigation links and configurable driver onboarding destination
-└── utils.ts                   # Class-name helper
-public/
-└── images/
-    ├── hero-truck-night.jpg   # Wide night truck-stop hero photograph
-    └── highway-night.jpg      # Wide night highway photograph for How It Works
-```
-
-## Client Integration Points
-
-### 1. Driver Onboarding URL / Flow
-
-All `"Join the driver list"` CTAs read from `DRIVER_ONBOARDING_DESTINATION` in [`lib/prixpack-config.ts`](lib/prixpack-config.ts):
+Update `DRIVER_ONBOARDING_DESTINATION` in [`lib/prixpack-config.ts`](lib/prixpack-config.ts) when the live driver onboarding destination is confirmed:
 
 ```ts
 export const DRIVER_ONBOARDING_DESTINATION: DriverOnboardingDestination = {
-  href: "/driver-list",
+  href: null, // Set to external PrixTrip URL and isExternal: true once confirmed
   isExternal: false,
   label: "Join the driver list",
-  statusNote:
-    "Prelaunch placeholder route — ready to connect to the finalized PrixTrip driver onboarding URL or form flow.",
 };
 ```
 
-- **External URL:** Set `href` to the confirmed PrixTrip onboarding URL and set `isExternal: true`.
-- **Embedded Form:** Keep `href: "/driver-list"` and replace the placeholder in [`app/driver-list/page.tsx`](app/driver-list/page.tsx) with the finalized form flow.
-
-### 2. Shipper Qualification Questions
-
-An internal review placeholder sits directly below the headline and service introduction in [`components/HeroSection.tsx`](components/HeroSection.tsx) (without invented questions or a live form):
-
-```tsx
-{/* Mount point: inject client-supplied shipper qualification questions here once supplied */}
-```
-
-Insert the client-supplied shipper qualification component at that line when ready.
+While `href` is `null`, `DriverOnboardingLink` renders an `aria-disabled="true"` button so prelaunch CTAs never lead to a broken route. Replace `CLIENT_FAQ_ITEMS` in [`components/FaqSection.tsx`](components/FaqSection.tsx) when client-approved FAQ copy is ready.
