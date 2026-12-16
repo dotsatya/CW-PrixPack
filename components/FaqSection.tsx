@@ -15,10 +15,35 @@ export interface FaqItem {
 }
 
 /**
- * Populate with client-supplied FAQ questions and answers once provided.
- * Kept empty during prelaunch so no unapproved answers are published.
+ * Demo FAQ questions and answers for prelaunch preview.
+ * Replace with client-approved FAQ items once finalized.
  */
-export const CLIENT_FAQ_ITEMS: readonly FaqItem[] = [];
+export const CLIENT_FAQ_ITEMS: readonly FaqItem[] = [
+  {
+    id: "demo-1",
+    question: "Demo question 1 — Placeholder FAQ title?",
+    answer:
+      "Demo answer 1 — This is a placeholder demo answer that will be replaced with client-approved details.",
+  },
+  {
+    id: "demo-2",
+    question: "Demo question 2 — Placeholder FAQ title?",
+    answer:
+      "Demo answer 2 — This is a placeholder demo answer that will be replaced with client-approved details.",
+  },
+  {
+    id: "demo-3",
+    question: "Demo question 3 — Placeholder FAQ title?",
+    answer:
+      "Demo answer 3 — This is a placeholder demo answer that will be replaced with client-approved details.",
+  },
+  {
+    id: "demo-4",
+    question: "Demo question 4 — Placeholder FAQ title?",
+    answer:
+      "Demo answer 4 — This is a placeholder demo answer that will be replaced with client-approved details.",
+  },
+];
 
 const SUGGESTED_FAQ_TOPICS = [
   "Current availability",
@@ -41,17 +66,17 @@ export function FaqSection({ items = CLIENT_FAQ_ITEMS }: FaqSectionProps) {
       aria-labelledby="faq-heading"
       className="scroll-mt-20 overflow-x-clip border-b border-border"
     >
-      <div className="mx-auto max-w-[1280px] py-12 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:py-16 lg:px-10 lg:py-22">
+      <div className="mx-auto max-w-[1440px] py-12 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:py-16 lg:px-12 lg:py-22">
         <div className="grid grid-cols-1 gap-8 sm:gap-10 lg:grid-cols-12 lg:gap-14">
           <div className="lg:col-span-5">
             <Reveal y={12} duration={0.44} className="lg:sticky lg:top-24">
               <h2
                 id="faq-heading"
-                className="font-display text-[1.75rem] font-semibold leading-[1.15] tracking-[-0.025em] text-foreground sm:text-[2.125rem] lg:text-[2.375rem]"
+                className="font-display text-[1.625rem] font-semibold leading-[1.15] tracking-[-0.025em] text-foreground sm:text-[2rem] lg:text-[2.375rem]"
               >
                 FAQ
               </h2>
-              <p className="mt-3 max-w-[46ch] text-base leading-[1.6] text-muted-foreground sm:mt-4">
+              <p className="mt-2.5 max-w-[46ch] text-[0.9375rem] leading-[1.6] text-muted-foreground sm:mt-3.5 sm:text-base sm:leading-[1.62]">
                 Answers on how PrixPack works for drivers and shippers will be
                 published here using client-approved details ahead of launch.
               </p>
@@ -67,10 +92,10 @@ export function FaqSection({ items = CLIENT_FAQ_ITEMS }: FaqSectionProps) {
                     value={item.id}
                     className="border-border"
                   >
-                    <AccordionTrigger className="min-h-[52px] items-center py-4 text-left font-display text-base font-medium leading-snug text-foreground hover:no-underline hover:text-signal sm:py-5 sm:text-[1.0625rem]">
+                    <AccordionTrigger className="min-h-[52px] items-center gap-4 py-4 text-left font-display text-[0.9375rem] font-medium leading-snug text-foreground hover:no-underline hover:text-signal sm:py-5 sm:text-[1.0625rem]">
                       {item.question}
                     </AccordionTrigger>
-                    <AccordionContent className="pb-5 text-[0.9375rem] leading-[1.6] text-muted-foreground sm:text-base">
+                    <AccordionContent className="pb-4 text-[0.9375rem] leading-[1.62] text-muted-foreground sm:pb-5 sm:text-base">
                       {item.answer}
                     </AccordionContent>
                   </AccordionItem>
