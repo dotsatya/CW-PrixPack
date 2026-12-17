@@ -66,8 +66,8 @@ export function HeroSection() {
 
       <div className="relative mx-auto max-w-[1440px] pt-8 pb-12 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:px-8 sm:pt-12 sm:pb-16 lg:px-12 lg:py-16">
         <div className="grid grid-cols-1 items-start gap-7 sm:gap-9 lg:grid-cols-12 lg:gap-10">
-          {/* Left column: high headline, service intro & CTAs */}
-          <div className="flex flex-col gap-4 sm:gap-5 lg:col-span-6 lg:py-4">
+          {/* Left column: high headline, service intro & CTAs (below photo on mobile/tablet) */}
+          <div className="order-2 flex flex-col gap-4 sm:gap-5 lg:order-1 lg:col-span-6 lg:py-4">
             {/* Prominent prelaunch status indicator */}
             <div
               style={revealStyle(0, 0, 300)}
@@ -143,15 +143,15 @@ export function HeroSection() {
           {/* Desktop top-right after-7pm badge floating in open night sky above the PrixPack truck */}
           <div
             style={revealStyle(160, 8, 420)}
-            className="pp-hero-reveal hidden lg:col-span-6 lg:flex lg:justify-end lg:pt-1"
+            className="pp-hero-reveal hidden lg:order-2 lg:col-span-6 lg:flex lg:justify-end lg:pt-1"
           >
             <AfterSevenBadge />
           </div>
 
-          {/* Mobile & Tablet framed photo card with top-right after-7pm badge */}
+          {/* Mobile & Tablet framed photo card at the top of the Hero section */}
           <div
-            style={revealStyle(140, 10, 440)}
-            className="pp-hero-reveal lg:hidden"
+            style={revealStyle(40, 10, 420)}
+            className="pp-hero-reveal order-1 lg:hidden"
           >
             <div className="relative overflow-hidden rounded-2xl border border-border bg-surface-1">
               <div className="relative aspect-[16/10] w-full sm:aspect-[16/9]">
