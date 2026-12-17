@@ -1,8 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
 import { Package, Route, Users } from "pulsoicon-react";
-import { REVEAL_EASE, Reveal } from "@/components/Reveal";
+import { Reveal } from "@/components/Reveal";
 
 const MILESTONE_DELAYS = [0.04, 0.09, 0.135] as const;
 
@@ -27,8 +26,6 @@ const PRELAUNCH_MILESTONES = [
 ] as const;
 
 export function WhatsComingSection() {
-  const shouldReduceMotion = useReducedMotion();
-
   return (
     <section
       id="whats-coming"
@@ -200,21 +197,13 @@ export function WhatsComingSection() {
             <ol className="divide-y divide-border md:grid md:grid-cols-2 md:gap-4 md:divide-y-0 lg:block lg:divide-y">
               {PRELAUNCH_MILESTONES.map(
                 ({ title, description, Icon }, index) => (
-                  <motion.li
+                  <Reveal
+                    as="li"
                     key={title}
                     data-icon-trigger=""
-                    initial={
-                      shouldReduceMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, y: 12 }
-                    }
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{
-                      duration: shouldReduceMotion ? 0.2 : 0.4,
-                      delay: shouldReduceMotion ? 0 : MILESTONE_DELAYS[index],
-                      ease: REVEAL_EASE,
-                    }}
+                    y={12}
+                    delay={MILESTONE_DELAYS[index]}
+                    duration={0.4}
                     className={`group flex items-start gap-3.5 py-4.5 sm:gap-4 sm:py-5 md:rounded-2xl md:border md:border-border md:bg-surface-1/60 md:p-5 lg:gap-5 lg:rounded-none lg:border-0 lg:bg-transparent lg:px-0 lg:py-6 ${
                       index === 2 ? "md:col-span-2 lg:col-span-1" : ""
                     }`}
@@ -230,7 +219,7 @@ export function WhatsComingSection() {
                         {description}
                       </p>
                     </div>
-                  </motion.li>
+                  </Reveal>
                 )
               )}
             </ol>
