@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, JetBrains_Mono, Public_Sans } from "next/font/google";
 import { MotionProvider } from "@/components/MotionProvider";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/prixpack-config";
 import "./globals.css";
 
 const bricolage = Bricolage_Grotesque({
@@ -25,13 +26,17 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  alternates: {
+    canonical: "/",
+  },
   title: {
     default: "PrixPack — From anytime to anyplace | Prelaunch",
     template: "%s | PrixPack",
   },
-  description:
-    "Rush and after-hours package movement via truck drivers with truck-stop handoffs. From the team behind PrixTrip, the free trucker app. Coming soon.",
-  applicationName: "PrixPack",
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  category: "Logistics",
   keywords: [
     "PrixPack",
     "PrixTrip",
@@ -43,7 +48,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "PrixTrip" }],
   creator: "PrixTrip",
-  publisher: "PrixPack",
+  publisher: SITE_NAME,
   robots: {
     index: true,
     follow: true,
@@ -57,7 +62,8 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    siteName: "PrixPack",
+    url: "/",
+    siteName: SITE_NAME,
     title: "PrixPack — From anytime to anyplace",
     description:
       "Rush and after-hours package movement via truck drivers with truck-stop handoffs along active highway routes. Coming soon.",
@@ -66,6 +72,7 @@ export const metadata: Metadata = {
         url: "/images/hero-truck-night.jpg",
         width: 1600,
         height: 900,
+        type: "image/jpeg",
         alt: "PrixPack semi-truck and driver at a lit night truck stop",
       },
     ],

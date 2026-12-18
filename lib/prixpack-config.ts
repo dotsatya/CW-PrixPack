@@ -1,10 +1,25 @@
 /**
  * PrixPack Prelaunch Configuration
  *
- * Centralizes navigation links, brand metadata, and the configurable driver
- * onboarding destination so updating to the final PrixTrip onboarding URL
- * requires a single change.
+ * Centralizes navigation links, canonical site URL, brand metadata, and the
+ * configurable driver onboarding destination so updating to the final PrixTrip
+ * URL requires a single change.
  */
+
+/**
+ * TODO (Client Confirmation — Production Domain):
+ * Set `NEXT_PUBLIC_SITE_URL` in `.env` / deployment environment once the
+ * final production URL is confirmed. Defaults to `http://localhost:3000`
+ * during prelaunch review so no unconfirmed domain is hardcoded.
+ */
+export const SITE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "") ||
+  "http://localhost:3000";
+
+export const SITE_NAME = "PrixPack";
+
+export const SITE_DESCRIPTION =
+  "Rush and after-hours package movement via truck drivers with truck-stop handoffs. From the team behind PrixTrip, the free trucker app. Coming soon.";
 
 export interface DriverOnboardingDestination {
   /** Target URL once confirmed, or `null` while prelaunch onboarding is unconnected. */
